@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Logo Dra. Ananda Faria">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e9cf8a"/>
+      <stop offset=".5" stop-color="#c5a36b"/>
+      <stop offset="1" stop-color="#9c7a3f"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#gold)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <!-- pétala central -->
+    <path d="M200 40 C232 90 240 150 200 200 C160 150 168 90 200 40 Z"/>
+    <!-- pétala esquerda -->
+    <path d="M182 112 C150 118 132 150 140 180 C160 190 176 170 182 142 Z"/>
+    <!-- pétala direita -->
+    <path d="M218 112 C250 118 268 150 260 180 C240 190 224 170 218 142 Z"/>
+    <!-- faixa ondulada -->
+    <path d="M70 186 C120 176 150 210 200 214 C250 210 280 176 330 186"/>
+  </g>
+</svg>

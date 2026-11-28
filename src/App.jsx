@@ -1,0 +1,108 @@
+import { useEffect, useState } from 'react'
+import { supabase, configured } from './supabase'
+import Patients from './Patients.jsx'
+import Dashboard from './Dashboard.jsx'
+import Agenda from './components/Agenda.jsx'
+import DueReminders from './components/DueReminders.jsx'
+import { Sidebar, BottomNav, NAV } from './components/Shell.jsx'
+import { EmptyState } from './components/ui.jsx'
+import Logo from './components/Logo.jsx'
+import './styles.css'
+
+const routeFromHash = () => {
+  const h = location.hash.slice(1)
+  return NAV.some(n => n.id === h) ? h : 'inicio'
+}
+
+function Login() {
+  const [email, setEmail] = useState(''), [pass, setPass] = useState('')
+  const [err, setErr] = useState(''), [busy, setBusy] = useState(false)
+  async function submit(e) {
+    e.preventDefault(); setBusy(true); setErr('')
+    const { error } = await supabase.auth.signInWithPassword({ email, password: pass })
+    if (error) setErr('E-mail ou senha incorretos.')
+    setBusy(false)
+  }
+  return (
+    <div className="login-wrap">
+      <form className="login card" onSubmit={submit}>
+        <Logo size={120} />
+        <h1 className="script">Dra. Ananda Faria</h1>
+        <p className="muted center">Entre para acessar o consultório</p>
+        <label>E-mail<input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="username" /></label>
+        <label>Senha<input type="password" required value={pass} onChange={e => setPass(e.target.value)} autoComplete="current-password" /></label>
+        {err && <p className="err" role="alert">{err}</p>}
+        <button className="btn-gold wide" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
+      </form>
+    </div>
+  )
+}
+
+export default function App() {
+  const [session, setSession] = useState(undefined)
+  const [profile, setProfile] = useState(null)
+  const [route, setRoute] = useState(routeFromHash())
+  const [newPatientSignal, setNewPatientSignal] = useState(0)
+
+  useEffect(() => {
+    const onHash = () => setRoute(routeFromHash())
+    addEventListener('hashchange', onHash)
+    return () => removeEventListener('hashchange', onHash)
+  }, [])
+
+  useEffect(() => {
+    if (!configured) { setSession(null); return }
+    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  useEffect(() => {
+    if (!configured || !session) { setProfile(null); return }
+    supabase.from('profiles').select('*').eq('id', session.user.id).single()
+      .then(({ data }) => setProfile(data || { active: false }))
+  }, [session])
+
+  // Sem banco configurado: prévia em modo demonstração, sem login e sem gravação.
+  if (!configured) return <Shell route={route} demo name="Ananda" />
+
+  if (session === undefined || (session && !profile)) return <div className="center-msg">Carregando…</div>
+  if (!session) return <Login />
+  if (!profile.active) return (
+    <div className="center-msg">
+      <EmptyState title="Acesso em análise" text="Seu usuário ainda não foi ativado. Fale com o administrador." />
+      <button className="btn-ghost" onClick={() => supabase.auth.signOut()}>Sair</button>
+    </div>
+  )
+
+  return <Shell route={route} role={profile.role} userId={session.user.id} name={profile.full_name?.split(' ')[0]}
+                onSignOut={() => supabase.auth.signOut()} newPatientSignal={newPatientSignal}
+                onNewPatient={() => { location.hash = 'pacientes'; setNewPatientSignal(s => s + 1) }} />
+}
+
+function Shell({ route, demo, role, userId, name, onSignOut, onNewPatient, newPatientSignal }) {
+  const go = id => { location.hash = id }
+  return (
+    <div className="app">
+      <Sidebar current={route} onNavigate={go} />
+      <main className="content" id="main" tabIndex={-1}>
+        {route === 'inicio' && (
+          <Dashboard demo={demo} name={name} onNewPatient={onNewPatient || (() => go('pacientes'))}
+                     onNewAppointment={() => go('agenda')} onNavigate={go} />
+        )}
+        {route === 'pacientes' && (demo
+          ? <EmptyState title="Pacientes" text="Conecte o banco de dados para cadastrar e buscar pacientes." />
+          : <Patients key={newPatientSignal} role={role} userId={userId} />)}
+        {route === 'agenda' && (demo
+          ? <EmptyState title="Agenda" text="Conecte o banco de dados para criar compromissos e avisos." />
+          : <Agenda userId={userId} />)}
+        {(route === 'whatsapp' || route === 'financeiro') && (
+          <EmptyState title="Em breve" text="Este módulo entra na próxima etapa de desenvolvimento." />
+        )}
+        {onSignOut && <button className="link signout" onClick={onSignOut}>Sair</button>}
+      </main>
+      {userId && <DueReminders userId={userId} />}
+      <BottomNav current={route} />
+    </div>
+  )
+}

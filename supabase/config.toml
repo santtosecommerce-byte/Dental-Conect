@@ -1,0 +1,11 @@
+# Dental Connect · configuração local do Supabase CLI
+project_id = "dental-connect"
+
+[auth]
+site_url = "http://localhost:5173"
+# Cadastro público desligado: só o administrador cria usuários.
+enable_signup = false
+jwt_expiry = 3600
+
+[auth.email]
+enable_confirmations = true
