@@ -7,6 +7,8 @@ import DueReminders from './components/DueReminders.jsx'
 import { Sidebar, BottomNav, NAV } from './components/Shell.jsx'
 import { EmptyState } from './components/ui.jsx'
 import Logo from './components/Logo.jsx'
+import ThemeToggle from './components/ThemeToggle.jsx'
+import GlobalSearch from './components/GlobalSearch.jsx'
 import './styles.css'
 
 const routeFromHash = () => {
@@ -16,6 +18,7 @@ const routeFromHash = () => {
 
 function Login() {
   const [email, setEmail] = useState(''), [pass, setPass] = useState('')
+  const [showPass, setShowPass] = useState(false)
   const [err, setErr] = useState(''), [busy, setBusy] = useState(false)
   async function submit(e) {
     e.preventDefault(); setBusy(true); setErr('')
@@ -25,12 +28,16 @@ function Login() {
   }
   return (
     <div className="login-wrap">
+      <ThemeToggle className="theme-login" />
       <form className="login card" onSubmit={submit}>
-        <Logo size={120} />
-        <h1 className="script">Dra. Ananda Faria</h1>
+        <Logo size={240} full />
         <p className="muted center">Entre para acessar o consultório</p>
         <label>E-mail<input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="username" /></label>
-        <label>Senha<input type="password" required value={pass} onChange={e => setPass(e.target.value)} autoComplete="current-password" /></label>
+        <label>Senha<span className="pass-wrap"><input type={showPass ? 'text' : 'password'} required value={pass} onChange={e => setPass(e.target.value)} autoComplete="current-password" /><button type="button" className="pass-eye" aria-label={showPass ? 'Ocultar senha' : 'Mostrar senha'} aria-pressed={showPass} onClick={() => setShowPass(v => !v)}>{showPass ? (
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A10.4 10.4 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-2.6 3.2M6.6 6.7C3.9 8.4 2.5 12 2.5 12s3.5 6 9.5 6c1.6 0 3-.4 4.3-1" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
+          ) : (
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6S2.5 12 2.5 12z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>
+          )}</button></span></label>
         {err && <p className="err" role="alert">{err}</p>}
         <button className="btn-gold wide" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
       </form>
@@ -86,6 +93,7 @@ function Shell({ route, demo, role, userId, name, onSignOut, onNewPatient, newPa
     <div className="app">
       <Sidebar current={route} onNavigate={go} />
       <main className="content" id="main" tabIndex={-1}>
+        {!demo && <GlobalSearch />}
         {route === 'inicio' && (
           <Dashboard demo={demo} name={name} onNewPatient={onNewPatient || (() => go('pacientes'))}
                      onNewAppointment={() => go('agenda')} onNavigate={go} />

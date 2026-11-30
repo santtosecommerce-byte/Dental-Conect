@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { Card, EmptyState, Modal } from './ui.jsx'
 import Odontograma from './Odontograma.jsx'
+import Historico from './Historico.jsx'
 
 const TEETH_UP = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28]
 const TEETH_LO = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38]
@@ -23,7 +24,7 @@ const fmtCpf = c => { const d = (c || '').replace(/\D/g, ''); return d.length ==
 export default function Ficha({ patient, role, userId, onBack }) {
   const canClinic = role === 'admin' || role === 'dentista'
   const canFinance = role === 'admin' || role === 'recepcionista'
-  const tabs = [['dados', 'Dados'], ...(canClinic ? [['odon', 'Odontograma'], ['proc', 'Procedimentos']] : []), ...(canFinance ? [['pag', 'Pagamentos']] : [])]
+  const tabs = [['dados', 'Dados'], ['hist', 'Histórico'], ...(canClinic ? [['odon', 'Odontograma'], ['proc', 'Procedimentos']] : []), ...(canFinance ? [['pag', 'Pagamentos']] : [])]
   const [tab, setTab] = useState('dados')
   const a = patient.address || {}
   const endereco = a.texto || [a.street, a.number, a.district, a.city].filter(Boolean).join(', ')
@@ -57,6 +58,7 @@ export default function Ficha({ patient, role, userId, onBack }) {
         </Card>
       )}
 
+      {tab === 'hist' && <Historico patient={patient} role={role} />}
       {tab === 'odon' && canClinic && <Odontograma patient={patient} userId={userId} />}
       {tab === 'proc' && canClinic && <Procedimentos patient={patient} userId={userId} />}
       {tab === 'pag' && canFinance && <Pagamentos patient={patient} />}

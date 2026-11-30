@@ -126,7 +126,8 @@ label input,label select,label textarea{margin-top:5px;font-weight:400}
 
 /* Modal (bottom sheet no celular, centralizado no computador) */
 .overlay{position:fixed;inset:0;background:#10212bb8;display:flex;align-items:flex-end;justify-content:center;z-index:40;overflow:hidden}
-.sheet{background:var(--card);width:100%;max-width:560px;max-height:90vh;max-height:90dvh;border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;min-width:0;box-sizing:border-box}
+@media (min-width:900px){.overlay{align-items:center;padding:24px}.sheet{border-radius:24px;max-height:calc(100dvh - 48px)}}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:90vh;max-height:90dvh;border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;min-width:0;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .sheet-grip{width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 12px}
 .sheet h2{font:700 20px/1.2 var(--serif);margin-bottom:12px}
 .sheet-body{overflow-y:auto;overflow-x:hidden;min-height:0;-webkit-overflow-scrolling:touch}
@@ -371,3 +372,79 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
 .tooth-fratura .t-crown{fill:#d9822b;stroke:#a85f1a}
 .tooth-fratura .t-root{fill:#ebb27a;stroke:#a85f1a}
 .tooth-extraido .t-x{stroke:#4a5b63}
+
+/* Formulário de paciente: Salvar/Cancelar fixos no rodapé e colunas que não estouram */
+.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.two>*{min-width:0}
+@media (max-width:600px){ .two{grid-template-columns:minmax(0,1fr)} }
+.sheet input[type=date]{min-width:0;width:100%;-webkit-appearance:none;appearance:none}
+.sheet .actions{position:sticky;bottom:0;background:var(--card);margin:12px -18px 0;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);z-index:2}
+.sheet .actions .btn,.sheet .actions .btn.ghost{flex:1;min-width:0;justify-content:center}
+
+/* Campo de senha: ícone de olho (aberto/fechado) */
+.pass-wrap{position:relative;display:block}
+.pass-wrap input{padding-right:52px}
+.pass-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin-top:3px;width:40px;height:40px;display:grid;place-items:center;border:0;background:none;color:var(--mute);border-radius:12px;cursor:pointer;padding:0}
+@media (hover:hover){.pass-eye:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}}
+.pass-eye[aria-pressed="true"]{color:var(--ink)}
+.pass-eye:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* Alinhamento do olho: centro exato do campo de senha */
+.pass-wrap{margin-top:6px}
+.pass-wrap input{margin-top:0}
+.pass-eye{top:50%;margin-top:0}
+
+/* ===== Tema escuro explícito (data-theme="dark") e alternador ===== */
+:root[data-theme="dark"]{--ice:#0a171e;--card:#10242e;--ink:#e8f1f4;--mute:#8aa9b4;--line:#1c3844;--gold-soft:#2b2516;--ok-bg:#12362b;--warn-bg:#3a2a16;--petrol:#071f2b;color-scheme:dark}
+:root[data-theme="dark"] body{background:var(--ice)}
+:root[data-theme="light"]{color-scheme:light}
+.theme-toggle{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;font:700 13px var(--sans);cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s}
+.theme-toggle:hover{border-color:color-mix(in srgb,var(--teal) 50%,var(--line))}
+.theme-toggle svg{flex-shrink:0}
+.login-wrap{position:relative}
+.theme-login{position:absolute;top:16px;right:16px}
+.sidebar-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.theme-side{background:transparent;border-color:#ffffff33;color:#cfe0e6;padding:6px 10px;font-size:12px}
+.theme-side:hover{background:#ffffff14}
+.theme-head{padding:8px 10px}
+@media (max-width:899px){.theme-head span{display:none}}
+
+/* Olho da senha: visível nos dois temas, sem fundo ao tocar */
+.pass-eye{background:transparent;color:var(--mute);-webkit-tap-highlight-color:transparent}
+
+/* Histórico do paciente */
+.hist-day{font:700 13px var(--sans);color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:0 0 4px}
+.hist-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.hist-row:first-of-type{border-top:0}
+.hist-row time{font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums;font-size:13px;padding-top:2px}
+.hist-row strong{display:block;font-size:15px}
+.hist-row small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.hist-kind{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap;background:var(--ice);color:var(--mute)}
+.hist-kind.proc{background:var(--ok-bg);color:var(--ok)}
+.hist-kind.odon{background:var(--ice);color:var(--petrol)}
+.hist-kind.pag{background:var(--gold-soft);color:#8a6a33}
+.hist-teeth{display:flex;flex-wrap:wrap;gap:6px}
+.hist-teeth span{font-size:12px;font-weight:700;background:var(--ice);color:var(--ink);border-radius:8px;padding:4px 8px;font-variant-numeric:tabular-nums}
+
+/* Odontograma: procedimentos por dente */
+.tile-wrap{position:relative;display:block;width:100%}
+.tile-count{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--gold);color:#221a09;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card)}
+.sw.badge-sw{background:var(--gold);border-color:var(--gold);border-radius:50%}
+
+/* Busca global de pacientes */
+.gsearch{position:relative;margin:0 0 12px;max-width:560px}
+.gsearch-field{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 12px;box-shadow:0 1px 2px #10212b0d;transition:border-color .2s,box-shadow .2s}
+.gsearch-field:focus-within{border-color:var(--teal);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 16%,transparent)}
+.gsearch-field svg{color:var(--mute);flex-shrink:0}
+.gsearch-field input{border:0;background:transparent;padding:11px 0;margin:0;box-shadow:none;font-size:16px;flex:1;min-width:0}
+.gsearch-field input:focus{outline:none;box-shadow:none;border:0}
+.gsearch-kbd{font:700 11px var(--sans);color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:2px 6px;white-space:nowrap}
+@media (max-width:640px){.gsearch-kbd{display:none}}
+.gsearch-list{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -18px #10212b66;padding:6px;z-index:30;max-height:360px;overflow-y:auto}
+.gsearch-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:10px;border-radius:12px;text-align:left;color:var(--ink);cursor:pointer}
+.gsearch-item:hover,.gsearch-item:focus-visible{background:var(--ice);outline:none}
+.gsearch-item .grow{flex:1;min-width:0}
+.gsearch-item strong{display:block;font-size:15px}
+.gsearch-item small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.gsearch-empty{padding:14px;color:var(--mute);font-size:14px;text-align:center}
+.gsearch-empty.err{color:var(--err)}

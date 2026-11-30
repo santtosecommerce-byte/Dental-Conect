@@ -1,5 +1,6 @@
 import Logo from './Logo.jsx'
 import { Icon } from './ui.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
 
 export const PATHS = {
   inicio: 'M3 12l9-8 9 8M5 10v10h14V10',
@@ -33,7 +34,7 @@ export function Sidebar({ current, onNavigate }) {
           </a>
         ))}
       </nav>
-      <p className="sidebar-foot">Dental Connect</p>
+      <div className="sidebar-foot"><span>Dental Connect</span><ThemeToggle className="theme-side" /></div>
     </aside>
   )
 }
@@ -60,6 +61,7 @@ export function Header({ name, date, greeting, onBell, badge, children }) {
         <h1>{greeting}{name ? `, ${name}` : ''}</h1>
       </div>
       <div className="head-actions">
+        <ThemeToggle className="theme-head" />
         <button className="icon-btn" aria-label="Notificações" onClick={onBell}>
           <Icon d={PATHS.bell} />{badge && <span className="badge" />}
         </button>

@@ -36,6 +36,12 @@ export default function Patients({ role, userId }) {
   const [form, setForm] = useState(null), [cons, setCons] = useState({}), [orig, setOrig] = useState({})
   const [detail, setDetail] = useState(null)
   const [ficha, setFicha] = useState(null), [saving, setSaving] = useState(false), [formErr, setFormErr] = useState('')
+  useEffect(() => {
+    const onOpen = e => setFicha(e.detail)
+    addEventListener('open-patient', onOpen)
+    if (window.__pendingPatient) { setFicha(window.__pendingPatient); window.__pendingPatient = null }
+    return () => removeEventListener('open-patient', onOpen)
+  }, [])
 
   const load = useCallback(async () => {
     setLoading(true)
