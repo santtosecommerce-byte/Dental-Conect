@@ -1,0 +1,18 @@
+ATUALIZAÇÃO 3: SOLICITAÇÃO DE NOTA FISCAL POR PROCEDIMENTO
+
+1. Banco (Supabase > SQL Editor, nova consulta, Run):
+   supabase/migrations/20261125000000_solicitacoes_nota.sql
+   Rode DEPOIS da atualização 2 (correção de procedimentos).
+
+2. Substitua no repositório (mesmos caminhos):
+   src/components/NotasFiscais.jsx (novo)
+   src/components/Ficha.jsx
+   src/styles.css
+
+3. E-mail da contabilidade (opcional, para vir preenchido). No SQL Editor:
+   insert into settings (key, value) values ('contabilidade', '{"email":"contabilidade@exemplo.com"}'::jsonb)
+   on conflict (key) do update set value = excluded.value;
+
+4. Envie ao GitHub. O Netlify publica sozinho.
+
+Acesso: somente administrador (a aba "Notas fiscais" aparece só para ele).

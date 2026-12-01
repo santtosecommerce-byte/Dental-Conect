@@ -3,6 +3,7 @@ import { supabase } from '../supabase'
 import { Card, EmptyState, Modal } from './ui.jsx'
 import Odontograma from './Odontograma.jsx'
 import Historico from './Historico.jsx'
+import NotasFiscais from './NotasFiscais.jsx'
 
 const TEETH_UP = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28]
 const TEETH_LO = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38]
@@ -24,7 +25,7 @@ const fmtCpf = c => { const d = (c || '').replace(/\D/g, ''); return d.length ==
 export default function Ficha({ patient, role, userId, onBack }) {
   const canClinic = role === 'admin' || role === 'dentista'
   const canFinance = role === 'admin' || role === 'recepcionista'
-  const tabs = [['dados', 'Dados'], ['hist', 'Histórico'], ...(canClinic ? [['odon', 'Odontograma'], ['proc', 'Procedimentos']] : []), ...(canFinance ? [['pag', 'Pagamentos']] : [])]
+  const tabs = [['dados', 'Dados'], ['hist', 'Histórico'], ...(canClinic ? [['odon', 'Odontograma'], ['proc', 'Procedimentos']] : []), ...(canFinance ? [['pag', 'Pagamentos']] : []), ...(role === 'admin' ? [['nf', 'Notas fiscais']] : [])]
   const [tab, setTab] = useState('dados')
   const a = patient.address || {}
   const endereco = a.texto || [a.street, a.number, a.district, a.city].filter(Boolean).join(', ')
@@ -59,6 +60,7 @@ export default function Ficha({ patient, role, userId, onBack }) {
       )}
 
       {tab === 'hist' && <Historico patient={patient} role={role} />}
+      {tab === 'nf' && role === 'admin' && <NotasFiscais patient={patient} userId={userId} />}
       {tab === 'odon' && canClinic && <Odontograma patient={patient} userId={userId} />}
       {tab === 'proc' && canClinic && <Procedimentos patient={patient} userId={userId} />}
       {tab === 'pag' && canFinance && <Pagamentos patient={patient} />}
@@ -66,17 +68,18 @@ export default function Ficha({ patient, role, userId, onBack }) {
   )
 }
 
-// Verso da ficha: procedimentos. Registros nunca são editados nem apagados.
+// Verso da ficha: procedimentos. Nada é apagado: corrige (substitui) ou anula com motivo.
 function Procedimentos({ patient, userId }) {
   const [rows, setRows] = useState(null)
   const [procs, setProcs] = useState([])
   const [profs, setProfs] = useState([])
-  const [open, setOpen] = useState(false)
+  const [form, setForm] = useState(null)
+  const [cancel, setCancel] = useState(null)
   const [err, setErr] = useState('')
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('clinical_entries')
-      .select('id, performed_at, evolution, notes, amount, tooth, procedures(name), professionals(name)')
+      .select('id, performed_at, evolution, amount, tooth, status, motivo, alterado_em, procedure_id, professional_id, procedures(name), professionals(name)')
       .eq('patient_id', patient.id).order('performed_at', { ascending: false })
     if (error) { setErr('Não foi possível carregar os procedimentos.'); setRows([]) }
     else setRows(data)
@@ -88,14 +91,17 @@ function Procedimentos({ patient, userId }) {
     supabase.from('professionals').select('id, name').eq('active', true).order('name').then(({ data }) => setProfs(data || []))
   }, [])
 
+  const ativos = (rows || []).filter(r => r.status === 'ativo')
+  const alterados = (rows || []).filter(r => r.status !== 'ativo')
+
   return (
     <>
-      <div className="row-end"><button className="btn" onClick={() => setOpen(true)}>Registrar procedimento</button></div>
+      <div className="row-end"><button className="btn" onClick={() => setForm({})}>Registrar procedimento</button></div>
       {err && <p className="err" role="alert">{err}</p>}
       <Card>
         {rows === null ? <p className="muted">Carregando…</p>
-          : rows.length === 0 ? <EmptyState title="Nenhum procedimento registrado" text="Cada atendimento fica registrado aqui." />
-          : rows.map(r => (
+          : ativos.length === 0 ? <EmptyState title="Nenhum procedimento registrado" text="Cada atendimento fica registrado aqui." />
+          : ativos.map(r => (
             <div key={r.id} className="list-row">
               <span className="grow">
                 {r.procedures?.name || 'Procedimento'}{r.tooth ? ` · dente ${r.tooth.split(',').join(', ')}` : ''}
@@ -103,25 +109,47 @@ function Procedimentos({ patient, userId }) {
                 {r.evolution && <small>{r.evolution}</small>}
               </span>
               {r.amount != null && <b>{money(r.amount)}</b>}
+              <span className="row-actions">
+                <button className="btn sm ghost" onClick={() => setForm(r)}>Editar</button>
+                <button className="btn sm danger" onClick={() => setCancel(r)}>Anular</button>
+              </span>
             </div>
           ))}
       </Card>
-      <p className="muted small">Os registros são permanentes. Correções são feitas com um novo registro.</p>
-      {open && <ProcForm patient={patient} userId={userId} procs={procs} profs={profs}
-                         onClose={() => setOpen(false)} onSaved={() => { setOpen(false); load() }} />}
+      {alterados.length > 0 && (
+        <Card>
+          <h2 className="sec">Alterações registradas</h2>
+          {alterados.map(r => (
+            <div key={r.id} className="list-row muted-row">
+              <span className="grow">
+                {r.procedures?.name || 'Procedimento'}{r.tooth ? ` · dente ${r.tooth.split(',').join(', ')}` : ''}
+                <small>{dateTime(r.performed_at)} · {r.professionals?.name || '—'}</small>
+                <small>Motivo: {r.motivo || '—'} · {r.alterado_em ? dateTime(r.alterado_em) : ''}</small>
+              </span>
+              <span className={`hist-kind ${r.status === 'anulado' ? 'anulado' : 'subst'}`}>{r.status === 'anulado' ? 'Anulado' : 'Substituído'}</span>
+            </div>
+          ))}
+        </Card>
+      )}
+      <p className="muted small">Os registros não são apagados. Correções e anulações ficam guardadas com motivo, data e responsável.</p>
+      {form && <ProcForm patient={patient} userId={userId} procs={procs} profs={profs} initial={form.id ? form : null}
+                         onClose={() => setForm(null)} onSaved={() => { setForm(null); load() }} />}
+      {cancel && <AnularForm row={cancel} onClose={() => setCancel(null)} onDone={() => { setCancel(null); load() }} />}
     </>
   )
 }
 
-function ProcForm({ patient, userId, procs, profs, onClose, onSaved }) {
-  const now = new Date(); now.setSeconds(0, 0)
+function ProcForm({ patient, userId, procs, profs, initial, onClose, onSaved }) {
   const pad = n => String(n).padStart(2, '0')
-  const [proc, setProc] = useState('')
-  const [when, setWhen] = useState(`${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`)
-  const [teeth, setTeeth] = useState(new Set())
-  const [prof, setProf] = useState(patient.professional_id || profs[0]?.id || '')
-  const [amount, setAmount] = useState('')
-  const [evo, setEvo] = useState('')
+  const base = initial?.performed_at ? new Date(initial.performed_at) : new Date()
+  base.setSeconds(0, 0)
+  const [proc, setProc] = useState(initial?.procedure_id || '')
+  const [when, setWhen] = useState(`${base.getFullYear()}-${pad(base.getMonth() + 1)}-${pad(base.getDate())}T${pad(base.getHours())}:${pad(base.getMinutes())}`)
+  const [teeth, setTeeth] = useState(new Set(initial?.tooth ? initial.tooth.split(',').map(Number) : []))
+  const [prof, setProf] = useState(initial?.professional_id || patient.professional_id || profs[0]?.id || '')
+  const [amount, setAmount] = useState(initial?.amount != null ? String(initial.amount).replace('.', ',') : '')
+  const [evo, setEvo] = useState(initial?.evolution || '')
+  const [motivo, setMotivo] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -137,15 +165,17 @@ function ProcForm({ patient, userId, procs, profs, onClose, onSaved }) {
     if (!proc) return setErr('Escolha o procedimento.')
     if (!prof) return setErr('Escolha o dentista.')
     const val = amount.trim() ? toNum(amount) : null
-    if (val !== null && (!(val >= 0))) return setErr('Valor inválido.')
+    if (val !== null && !(val >= 0)) return setErr('Valor inválido.')
+    if (initial && !motivo.trim()) return setErr('Informe o motivo da correção.')
+    const tooth = teeth.size ? [...teeth].sort((a, b) => a - b).map(n => String(n)).join(',') : null
     setBusy(true)
-    const { error } = await supabase.from('clinical_entries').insert({
-      patient_id: patient.id, professional_id: prof, procedure_id: proc,
-      performed_at: new Date(when).toISOString(), evolution: evo.trim() || null,
-      amount: val, tooth: teeth.size ? [...teeth].sort((a, b) => a - b).map(n => String(n)).join(',') : null,
-      created_by: userId,
-    })
-    if (error) { setErr('Não foi possível salvar: ' + error.message); return setBusy(false) }
+    const performed = new Date(when).toISOString()
+    const res = initial
+      ? await supabase.rpc('corrigir_procedimento', { p_id: initial.id, p_procedure: proc, p_performed: performed, p_tooth: tooth,
+          p_amount: val, p_evolution: evo, p_professional: prof, p_motivo: motivo.trim() })
+      : await supabase.from('clinical_entries').insert({ patient_id: patient.id, professional_id: prof, procedure_id: proc,
+          performed_at: performed, evolution: evo.trim() || null, amount: val, tooth, created_by: userId })
+    if (res.error) { setErr('Não foi possível salvar: ' + res.error.message); return setBusy(false) }
     onSaved()
   }
 
@@ -154,12 +184,13 @@ function ProcForm({ patient, userId, procs, profs, onClose, onSaved }) {
   )
 
   return (
-    <Modal title="Registrar procedimento" onClose={onClose}
+    <Modal title={initial ? 'Corrigir procedimento' : 'Registrar procedimento'} onClose={onClose}
       footer={<>
         <button type="button" className="btn-ghost" onClick={onClose}>Fechar</button>
         <button type="submit" form="proc-form" className="btn" disabled={busy}>{busy ? 'Salvando…' : 'Salvar'}</button>
       </>}>
       <form id="proc-form" onSubmit={submit}>
+        {initial && <p className="muted small">A versão anterior fica guardada no histórico, marcada como substituída.</p>}
         <label>Procedimento *<select value={proc} onChange={e => pickProc(e.target.value)}>
           <option value="">Escolha…</option>{procs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select></label>
@@ -175,6 +206,35 @@ function ProcForm({ patient, userId, procs, profs, onClose, onSaved }) {
         </fieldset>
         <label>Valor cobrado (opcional)<input inputMode="decimal" placeholder="0,00" value={amount} onChange={e => setAmount(e.target.value)} /></label>
         <label>Evolução / observações<textarea rows={3} value={evo} onChange={e => setEvo(e.target.value)} /></label>
+        {initial && <label>Motivo da correção *<input value={motivo} maxLength={200} onChange={e => setMotivo(e.target.value)} placeholder="Ex.: dente digitado errado" /></label>}
+        {err && <p className="err" role="alert">{err}</p>}
+      </form>
+    </Modal>
+  )
+}
+
+function AnularForm({ row, onClose, onDone }) {
+  const [motivo, setMotivo] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function confirm(e) {
+    e.preventDefault(); setErr('')
+    if (!motivo.trim()) return setErr('Informe o motivo da anulação.')
+    setBusy(true)
+    const { error } = await supabase.rpc('anular_procedimento', { p_id: row.id, p_motivo: motivo.trim() })
+    if (error) { setErr('Não foi possível anular: ' + error.message); return setBusy(false) }
+    onDone()
+  }
+  return (
+    <Modal title="Anular procedimento" onClose={onClose}
+      footer={<>
+        <button type="button" className="btn-ghost" onClick={onClose}>Voltar</button>
+        <button type="submit" form="anular-form" className="btn danger-btn" disabled={busy}>{busy ? 'Anulando…' : 'Anular'}</button>
+      </>}>
+      <form id="anular-form" onSubmit={confirm}>
+        <p><b>{row.procedures?.name || 'Procedimento'}</b> · {dateTime(row.performed_at)}</p>
+        <p className="muted small">O registro continua no histórico como anulado, com o motivo. Ele deixa de contar nos totais e no odontograma.</p>
+        <label>Motivo da anulação *<input value={motivo} maxLength={200} onChange={e => setMotivo(e.target.value)} placeholder="Ex.: lançado no paciente errado" autoFocus /></label>
         {err && <p className="err" role="alert">{err}</p>}
       </form>
     </Modal>

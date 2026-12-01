@@ -448,3 +448,17 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
 .gsearch-item small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
 .gsearch-empty{padding:14px;color:var(--mute);font-size:14px;text-align:center}
 .gsearch-empty.err{color:var(--err)}
+
+/* Correção e anulação de procedimentos */
+.row-actions{display:flex;gap:6px;flex-shrink:0}
+.btn.danger,.btn.danger-btn{background:#b3382c;color:#fff}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.muted-row{opacity:.8}
+.hist-kind.anulado{background:#f3e3e0;color:#8f2a20}
+.hist-kind.subst{background:var(--ice);color:var(--mute)}
+
+/* Notas fiscais */
+.nf-alert{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;margin-bottom:12px}
+.nf-row .nf-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:240px}
+.nf-pack pre{white-space:pre-wrap;font:500 13px/1.5 var(--sans);background:var(--ice);border-radius:12px;padding:12px;margin:0 0 12px;color:var(--ink)}
+.btn.danger,.btn.danger-btn{background:#b3382c;color:#fff}
