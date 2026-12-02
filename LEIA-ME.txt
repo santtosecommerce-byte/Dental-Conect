@@ -1,18 +1,12 @@
-ATUALIZAÇÃO 3: SOLICITAÇÃO DE NOTA FISCAL POR PROCEDIMENTO
+ATUALIZAÇÃO 6: CORES DA AGENDA (PENDENTE E CONFIRMADO)
 
-1. Banco (Supabase > SQL Editor, nova consulta, Run):
-   supabase/migrations/20261125000000_solicitacoes_nota.sql
-   Rode DEPOIS da atualização 2 (correção de procedimentos).
+Banco: nenhuma alteração.
 
-2. Substitua no repositório (mesmos caminhos):
-   src/components/NotasFiscais.jsx (novo)
-   src/components/Ficha.jsx
+Substitua no repositório:
    src/styles.css
 
-3. E-mail da contabilidade (opcional, para vir preenchido). No SQL Editor:
-   insert into settings (key, value) values ('contabilidade', '{"email":"contabilidade@exemplo.com"}'::jsonb)
-   on conflict (key) do update set value = excluded.value;
+Novas cores:
+- Pendente: âmbar forte (#f59e0b), texto escuro.
+- Confirmado: verde forte (#12a150), texto branco.
 
-4. Envie ao GitHub. O Netlify publica sozinho.
-
-Acesso: somente administrador (a aba "Notas fiscais" aparece só para ele).
+Envie ao GitHub. O Netlify publica sozinho.
