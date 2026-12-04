@@ -1,0 +1,190 @@
+import { useEffect, useMemo, useState } from 'react'
+import { loadRange, startOfDay } from '../agenda.js'
+import AppointmentForm from './Consultas.jsx'
+import { EventForm } from './Agenda.jsx'
+
+const HOUR_PX = 56
+const START_H = 7
+const END_H = 21
+const HOURS = Array.from({ length: END_H - START_H }, (_, i) => START_H + i)
+const DOW = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
+const DOW_MINI = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
+const pad = n => String(n).padStart(2, '0')
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x }
+const weekStart = d => { const x = startOfDay(d); return addD(x, -x.getDay()) }
+const sameDay = (iso, d) => new Date(iso).toDateString() === d.toDateString()
+const isToday = d => d.toDateString() === new Date().toDateString()
+const hm = iso => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+
+const BLOCK_CLASS = { agendada: 'pendente', confirmada: 'confirmado', em_atendimento: 'atendimento', concluida: 'concluido', faltou: 'faltou', cancelada: 'cancelado' }
+const LEGEND = [['pendente', 'Pendente'], ['confirmado', 'Confirmado'], ['concluido', 'Concluído'], ['cancelado', 'Cancelado'], ['evento', 'Compromisso']]
+
+function place(it) {
+  const d = new Date(it.at)
+  const dayStart = startOfDay(d).getTime()
+  const startMin = (d.getTime() - dayStart) / 60000 - START_H * 60
+  const endMin = it.end ? (new Date(it.end).getTime() - dayStart) / 60000 - START_H * 60 : startMin + 60
+  const top = Math.max(0, startMin) / 60 * HOUR_PX
+  const height = Math.max(24, (Math.min(endMin, (END_H - START_H) * 60) - Math.max(0, startMin)) / 60 * HOUR_PX)
+  return { top, height }
+}
+
+export default function AgendaGrade({ userId }) {
+  const [view, setView] = useState(() => (typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches) ? 'dia' : 'semana')
+  const [anchor, setAnchor] = useState(() => startOfDay(new Date()))
+  const [items, setItems] = useState([])
+  const [err, setErr] = useState('')
+  const [appt, setAppt] = useState(null)
+  const [newAppt, setNewAppt] = useState(false)
+  const [evt, setEvt] = useState(null)
+  const [tick, setTick] = useState(0)
+  const [now, setNow] = useState(new Date())
+
+  const days = useMemo(
+    () => view === 'dia' ? [startOfDay(anchor)] : Array.from({ length: 7 }, (_, i) => addD(weekStart(anchor), i)),
+    [view, anchor])
+  const from = days[0]
+  const to = addD(days[days.length - 1], 1)
+
+  // Atualização automática a cada 30 s e marcador de hora atual a cada minuto
+  useEffect(() => {
+    const t = setInterval(() => setTick(x => x + 1), 30000)
+    const n = setInterval(() => setNow(new Date()), 60000)
+    return () => { clearInterval(t); clearInterval(n) }
+  }, [])
+
+  useEffect(() => {
+    let alive = true
+    loadRange(from, to)
+      .then(r => { if (alive) { setItems(r); setErr('') } })
+      .catch(e => { if (alive) setErr(e.message) })
+    return () => { alive = false }
+  }, [from.getTime(), to.getTime(), tick])
+
+  const counts = useMemo(() => {
+    const c = { total: 0, pendente: 0, confirmado: 0, concluido: 0, cancelado: 0 }
+    items.filter(i => i.type === 'consulta').forEach(i => {
+      c.total++
+      const k = BLOCK_CLASS[i.status]
+      if (k === 'pendente') c.pendente++
+      if (k === 'confirmado') c.confirmado++
+      if (k === 'concluido') c.concluido++
+      if (k === 'cancelado' || k === 'faltou') c.cancelado++
+    })
+    return c
+  }, [items])
+
+  const shift = dir => setAnchor(a => addD(a, dir * (view === 'dia' ? 1 : 7)))
+  const titulo = view === 'dia'
+    ? anchor.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    : `${days[0].toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })} – ${days[6].toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })}`
+
+  const onBlock = i => { if (i.type === 'consulta') setAppt(i); else setEvt(i) }
+
+  return (
+    <div className="agw">
+      <aside className="agw-side">
+        <button className="btn-gold wide" onClick={() => setNewAppt(true)}>+ Novo agendamento</button>
+        <MiniCal value={anchor} onPick={d => setAnchor(startOfDay(d))} />
+        <div className="agw-stats">
+          <div><span>Consultas</span><b>{counts.total}</b></div>
+          <div><span>Confirmadas</span><b>{counts.confirmado}</b></div>
+          <div><span>Pendentes</span><b>{counts.pendente}</b></div>
+          <div><span>Concluídas</span><b>{counts.concluido}</b></div>
+          <div><span>Canceladas</span><b>{counts.cancelado}</b></div>
+        </div>
+        <div className="agw-legend">
+          {LEGEND.map(([k, l]) => <span key={k}><i className={`lg ${k}`} />{l}</span>)}
+        </div>
+      </aside>
+
+      <section className="agw-main">
+        <div className="agw-top">
+          <div className="agw-nav">
+            <button className="btn-ghost sm" onClick={() => shift(-1)} aria-label="Anterior">‹</button>
+            <button className="btn-ghost sm" onClick={() => setAnchor(startOfDay(new Date()))}>Hoje</button>
+            <button className="btn-ghost sm" onClick={() => shift(1)} aria-label="Próximo">›</button>
+            <strong className="agw-title">{titulo}</strong>
+          </div>
+          <div className="agw-views" role="group" aria-label="Visualização">
+            <button className="chip" aria-pressed={view === 'dia'} onClick={() => setView('dia')}>Dia</button>
+            <button className="chip" aria-pressed={view === 'semana'} onClick={() => setView('semana')}>Semana</button>
+          </div>
+        </div>
+
+        {err && <p className="err" role="alert">{err}</p>}
+
+        <div className="ag-grid" style={{ '--cols': days.length }}>
+          <div className="ag-head">
+            <div className="ag-gutter" />
+            {days.map(d => (
+              <div key={d.toDateString()} className={`ag-dayh ${isToday(d) ? 'today' : ''}`}>
+                <span>{DOW[d.getDay()]}</span><b>{d.getDate()}</b>
+              </div>
+            ))}
+          </div>
+          <div className="ag-scroll">
+            <div className="ag-body" style={{ height: HOURS.length * HOUR_PX }}>
+              <div className="ag-gutter">
+                {HOURS.map(h => <span key={h} style={{ top: (h - START_H) * HOUR_PX }}>{pad(h)}:00</span>)}
+              </div>
+              {days.map(d => (
+                <div key={d.toDateString()} className="ag-col">
+                  {HOURS.map(h => <i key={h} className="ag-line" style={{ top: (h - START_H) * HOUR_PX }} />)}
+                  {isToday(d) && now.getHours() >= START_H && now.getHours() < END_H && (
+                    <i className="ag-now" style={{ top: ((now.getHours() - START_H) * 60 + now.getMinutes()) / 60 * HOUR_PX }} />
+                  )}
+                  {items.filter(i => sameDay(i.at, d)).map(i => {
+                    const p = place(i)
+                    const k = i.type === 'consulta' ? BLOCK_CLASS[i.status] : 'evento'
+                    return (
+                      <button key={i.key} type="button" className={`ag-block ${k}`} style={{ top: p.top, height: p.height }}
+                        onClick={() => onBlock(i)} aria-label={`${hm(i.at)} ${i.title}`}>
+                        <b>{hm(i.at)}</b> <span>{i.title}</span>
+                        {p.height > 40 && i.sub && <small>{i.sub}</small>}
+                      </button>
+                    )
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <p className="muted small">Atualiza sozinha a cada 30 segundos. Toque em um bloco para ver ou editar.</p>
+      </section>
+
+      {(appt || newAppt) && (
+        <AppointmentForm appt={appt} day={anchor} userId={userId}
+          onClose={() => { setAppt(null); setNewAppt(false) }}
+          onSaved={() => { setAppt(null); setNewAppt(false); setTick(x => x + 1) }} />
+      )}
+      {evt && (
+        <EventForm item={evt} day={anchor} userId={userId}
+          onClose={() => setEvt(null)} onSaved={() => { setEvt(null); setTick(x => x + 1) }} />
+      )}
+    </div>
+  )
+}
+
+function MiniCal({ value, onPick }) {
+  const first = new Date(value.getFullYear(), value.getMonth(), 1)
+  const start = addD(first, -first.getDay())
+  const cells = Array.from({ length: 42 }, (_, i) => addD(start, i))
+  return (
+    <div className="mini">
+      <div className="mini-h">{value.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</div>
+      <div className="mini-g">
+        {DOW_MINI.map((d, i) => <span key={i} className="mini-dow">{d}</span>)}
+        {cells.map(c => {
+          const outro = c.getMonth() !== value.getMonth()
+          const sel = c.toDateString() === value.toDateString()
+          return (
+            <button key={c.toISOString()} type="button"
+              className={`mini-d ${outro ? 'out' : ''} ${isToday(c) ? 'today' : ''} ${sel ? 'sel' : ''}`}
+              onClick={() => onPick(c)}>{c.getDate()}</button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

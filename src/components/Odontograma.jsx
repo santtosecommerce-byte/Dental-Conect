@@ -28,7 +28,7 @@ export default function Odontograma({ patient, userId }) {
       supabase.from('tooth_records').select('id, tooth, condition, note, recorded_at, professionals(name)')
         .eq('patient_id', patient.id).order('recorded_at', { ascending: false }).limit(20),
       supabase.from('clinical_entries').select('id, performed_at, tooth, evolution, amount, procedures(name), professionals(name)')
-        .eq('patient_id', patient.id).not('tooth', 'is', null).order('performed_at', { ascending: false }),
+        .eq('patient_id', patient.id).eq('status', 'ativo').not('tooth', 'is', null).order('performed_at', { ascending: false }),
     ])
     if (cur.error || hist.error || cl.error) return setErr('Não foi possível carregar o odontograma.')
     setErr('')

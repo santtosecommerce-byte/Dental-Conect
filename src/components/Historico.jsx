@@ -25,7 +25,7 @@ export default function Historico({ patient, role }) {
     let alive = true
     const pid = patient.id
     Promise.all([
-      canClinic ? supabase.from('clinical_entries').select('id, performed_at, evolution, notes, amount, tooth, procedures(name), professionals(name)').eq('patient_id', pid) : NONE,
+      canClinic ? supabase.from('clinical_entries').select('id, performed_at, evolution, notes, amount, tooth, procedures(name), professionals(name)').eq('patient_id', pid).eq('status', 'ativo') : NONE,
       canClinic ? supabase.from('tooth_records').select('id, recorded_at, tooth, condition, note, professionals(name)').eq('patient_id', pid) : NONE,
       canFinance ? supabase.from('payments').select('id, created_at, paid_at, amount_due, amount_paid, method, status').eq('patient_id', pid).neq('status', 'cancelado') : NONE,
       supabase.from('appointments').select('id, starts_at, status, procedures(name)').eq('patient_id', pid),

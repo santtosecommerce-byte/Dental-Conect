@@ -3,6 +3,7 @@ import { supabase } from '../supabase'
 import { loadDay, saveEvent, cancelEvent, OFFSETS, startOfDay } from '../agenda.js'
 import { Card, EmptyState, Pill, Icon, Modal, Skeleton } from './ui.jsx'
 import { PATHS } from './Shell.jsx'
+import AppointmentForm, { STATUS_TONE, statusLabel } from './Consultas.jsx'
 
 const pad = n => String(n).padStart(2, '0')
 const toLocalInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
@@ -15,6 +16,8 @@ export default function Agenda({ userId }) {
   const [items, setItems] = useState(null)
   const [error, setError] = useState('')
   const [editing, setEditing] = useState(null)
+  const [appt, setAppt] = useState(null)
+  const [newAppt, setNewAppt] = useState(false)
   const [tick, setTick] = useState(0)
   const reload = useCallback(() => setTick(t => t + 1), [])
   const closeForm = useCallback(() => setEditing(null), [])
@@ -29,6 +32,8 @@ export default function Agenda({ userId }) {
   }, [day, tick])
 
   const isToday = day.getTime() === startOfDay(new Date()).getTime()
+  const closeAppt = () => { setAppt(null); setNewAppt(false) }
+  const afterAppt = () => { closeAppt(); reload() }
 
   return (
     <div>
@@ -41,6 +46,10 @@ export default function Agenda({ userId }) {
           <Icon d={PATHS.agenda} size={18} />Novo
         </button>
       </header>
+
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: -6, marginBottom: 10 }}>
+        <button className="btn-ghost" onClick={() => setNewAppt(true)}>Nova consulta</button>
+      </div>
 
       <div className="agenda-bar">
         <div className="day-nav">
@@ -58,21 +67,25 @@ export default function Agenda({ userId }) {
           : items.length === 0 ? (
             <EmptyState title="Nada marcado neste dia" text="Crie um compromisso ou lembrete. Ele aparece aqui e gera o aviso programado." />
           ) : items.map(it => {
-            const mine = it.type !== 'consulta' && it.owner === userId
-            const Row = mine ? 'button' : 'div'
+            const consulta = it.type === 'consulta'
+            const mine = !consulta && it.owner === userId
+            const Row = (mine || consulta) ? 'button' : 'div'
             return (
-              <Row key={it.key} className="ag-row" onClick={mine ? () => setEditing(it) : undefined}
-                   aria-label={mine ? `Editar ${it.title}` : undefined}>
+              <Row key={it.key} className="ag-row" onClick={consulta ? () => setAppt(it) : mine ? () => setEditing(it) : undefined}
+                   aria-label={consulta ? `Consulta de ${it.title}` : mine ? `Editar ${it.title}` : undefined}>
                 <time>{timeOf(it.at)}</time>
                 <span className="grow">{it.title}<small>{it.sub}</small></span>
-                <Pill tone={it.type === 'consulta' ? (it.status === 'confirmada' ? 'ok' : 'warn') : 'neutral'}>
-                  {it.type === 'consulta' ? it.status : it.type}
+                <Pill tone={consulta ? STATUS_TONE[it.status] || 'neutral' : 'neutral'}>
+                  {consulta ? statusLabel(it.status) : it.type}
                 </Pill>
               </Row>
             )
           })}
       </Card>
 
+      {(appt || newAppt) && (
+        <AppointmentForm appt={appt} day={day} userId={userId} onClose={closeAppt} onSaved={afterAppt} />
+      )}
       {editing && (
         <EventForm item={editing.key ? editing : null} day={day} userId={userId}
                    onClose={closeForm} onSaved={() => { setEditing(null); reload() }} />
@@ -81,7 +94,7 @@ export default function Agenda({ userId }) {
   )
 }
 
-function EventForm({ item, day, userId, onClose, onSaved }) {
+export function EventForm({ item, day, userId, onClose, onSaved }) {
   const isEdit = Boolean(item)
   const [kind, setKind] = useState(item?.type || 'evento')
   const [title, setTitle] = useState(item?.title || '')

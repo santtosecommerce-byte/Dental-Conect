@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase, configured } from './supabase'
 import Patients from './Patients.jsx'
 import Dashboard from './Dashboard.jsx'
-import Agenda from './components/Agenda.jsx'
+import AgendaGrade from './components/AgendaGrade.jsx'
 import DueReminders from './components/DueReminders.jsx'
 import { Sidebar, BottomNav, NAV } from './components/Shell.jsx'
 import { EmptyState } from './components/ui.jsx'
@@ -103,7 +103,7 @@ function Shell({ route, demo, role, userId, name, onSignOut, onNewPatient, newPa
           : <Patients key={newPatientSignal} role={role} userId={userId} />)}
         {route === 'agenda' && (demo
           ? <EmptyState title="Agenda" text="Conecte o banco de dados para criar compromissos e avisos." />
-          : <Agenda userId={userId} />)}
+          : <AgendaGrade userId={userId} />)}
         {(route === 'whatsapp' || route === 'financeiro') && (
           <EmptyState title="Em breve" text="Este módulo entra na próxima etapa de desenvolvimento." />
         )}
