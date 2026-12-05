@@ -1,10 +1,11 @@
-AGENDA ESTILO GOOGLE: SEMANA COM BOTAO "N CONSULTAS"
+GUIA DE INSTALACAO NO CELULAR (passo a passo com ilustracao)
 
-Substitua no GitHub:
-   src/components/AgendaGrade.jsx
+Banco: nenhuma migracao.
+
+Substitua no GitHub (mesmos caminhos):
+   src/components/InstalarApp.jsx
    src/styles.css
 
 Netlify: Trigger deploy > Deploy project without cache.
 
-Dia: consultas lado a lado (como antes).
-Semana: sobreposicao vira botao "N consultas"; ao tocar, abre o dia.
+A tela de entrada mostra os cartoes iPhone e Android. Ao tocar, abre o passo a passo.
