@@ -740,3 +740,90 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
   .sheet .small{font-size:12px}
   .sheet .link{font-size:12px}
 }
+
+/* Marketing: rascunhos */
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.field-row{grid-template-columns:1fr}}
+
+/* ===== Instalar o app (tela de entrada) ===== */
+.ia{width:100%;max-width:440px;margin:18px auto 0;text-align:center}
+.ia-titulo{color:var(--mute);font-size:13px;margin:0 0 10px}
+.ia-escolhas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ia-opcao{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:border-color .2s,box-shadow .2s}
+.ia-opcao span{font-weight:800;font-size:16px}
+.ia-opcao small{color:var(--mute);font-size:12px}
+.ia-opcao:hover,.ia-opcao.on{border-color:var(--gold, #c5a36b)}
+.ia-opcao:focus-visible{outline:2px solid var(--gold, #c5a36b);outline-offset:2px}
+.ia-painel{margin-top:10px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.ia-painel .btn-gold{margin-bottom:12px}
+.ia-passos{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ia-passos li{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;font-size:14px;line-height:1.45;color:var(--ink)}
+.ia-passos b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#c5a36b26;color:#c5a36b;font-size:12px}
+.ia-ok{color:var(--mute);font-size:13px;text-align:center;margin-top:14px}
+
+/* ===== Calendário da agenda (escolher data) ===== */
+.agw-pick{background:none;border:0;color:inherit;font:inherit;font-weight:800;cursor:pointer;padding:6px 10px;border-radius:12px;display:inline-flex;align-items:center;gap:4px}
+.agw-pick:hover,.agw-pick[aria-expanded="true"]{background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.agw-pick span{color:var(--mute);font-size:12px}
+.agw-cal-bg{position:fixed;inset:0;z-index:48;background:#05101a66}
+.agw-cal-pop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:49;width:min(340px,92vw);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 24px 50px -20px #000d}
+.agw-cal-hoje{width:100%;margin-top:10px}
+.ag-fab{z-index:60}
+@media (max-width:640px){
+  .agw-pick{font-size:15px}
+  .agw-cal-pop{top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%)}
+}
+
+/* ===== Paleta da agenda (documento Dental Connect) ===== */
+.ag-block{border:0;color:#fff;box-shadow:0 6px 14px -10px #000c;background:#4285F4}
+.ag-block::before{width:5px;background:rgba(255,255,255,.35)}
+.ag-block.pendente{background:#FBBC04;color:#2b1f00}
+.ag-block.pendente::before{background:rgba(43,31,0,.35)}
+.ag-block.confirmado{background:#4285F4;color:#fff}
+.ag-block.atendimento{background:#164A5E;color:#fff}
+.ag-block.concluido{background:#34A853;color:#fff}
+.ag-block.faltou{background:#B3261E;color:#fff}
+.ag-block.cancelado{background:#EA4335;color:#fff;box-shadow:none;opacity:.9}
+.ag-block.cancelado .ag-name{text-decoration:line-through;text-decoration-thickness:1.5px}
+.ag-block.evento{background:#5F6368;color:#fff}
+.ag-block.evento::before{background:rgba(255,255,255,.35)}
+/* Categoria: faixa lateral com a cor da categoria */
+.ag-block.cat-retorno::before{background:#24C1E0}
+.ag-block.cat-primeira::before{background:#E67C73}
+.ag-block.cat-encaixe::before{background:#FA7B17}
+.ag-block.cat-especial::before{background:#A142F4}
+.ag-block.cat-retorno,.ag-block.cat-primeira,.ag-block.cat-encaixe,.ag-block.cat-especial{box-shadow:0 6px 14px -10px #000c,inset 0 0 0 1px rgba(255,255,255,.12)}
+/* Legenda */
+.lg.pendente{background:#FBBC04}.lg.confirmado{background:#4285F4}.lg.atendimento{background:#164A5E}
+.lg.concluido{background:#34A853}.lg.faltou{background:#B3261E}.lg.cancelado{background:#EA4335}.lg.evento{background:#5F6368}
+.lg.cat-retorno{background:#24C1E0}.lg.cat-primeira{background:#E67C73}.lg.cat-encaixe{background:#FA7B17}.lg.cat-especial{background:#A142F4}
+/* Texto: horário e nome sempre visíveis, procedimento logo abaixo */
+.ag-block{overflow:hidden}
+.ag-block .ag-name{font-size:13px}
+.ag-block small{font-size:11px;opacity:.92}
+
+/* ===== Agenda no celular: lista do dia ===== */
+.ag-list{display:none}
+@media (max-width:640px){
+  .ag-grid{display:none}
+  .ag-list{display:grid;gap:10px;list-style:none;margin:0;padding:0 0 8px}
+  .ag-li{width:100%;display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:0;border-radius:18px;padding:13px 14px 13px 18px;color:#fff;font:inherit;position:relative;overflow:hidden;cursor:pointer;background:#4285F4;box-shadow:0 10px 20px -14px #000c}
+  .ag-li::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:rgba(255,255,255,.4)}
+  .ag-li:active{transform:scale(.99)}
+  .ag-li-time{font:800 19px/1 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+  .ag-li-body{display:grid;gap:3px;min-width:0}
+  .ag-li-body strong{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ag-li-body small{font-size:12px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ag-li.pendente{background:#FBBC04;color:#2b1f00}.ag-li.pendente::before{background:rgba(43,31,0,.35)}
+  .ag-li.confirmado{background:#4285F4}
+  .ag-li.atendimento{background:#164A5E}
+  .ag-li.concluido{background:#34A853}
+  .ag-li.faltou{background:#B3261E}
+  .ag-li.cancelado{background:#EA4335;opacity:.88}.ag-li.cancelado .ag-li-body strong{text-decoration:line-through}
+  .ag-li.evento{background:#5F6368}
+  .ag-li.cat-retorno::before{background:#24C1E0}
+  .ag-li.cat-primeira::before{background:#E67C73}
+  .ag-li.cat-encaixe::before{background:#FA7B17}
+  .ag-li.cat-especial::before{background:#A142F4}
+  .ag-li-empty{color:var(--mute);text-align:center;padding:28px 0;font-size:14px}
+}

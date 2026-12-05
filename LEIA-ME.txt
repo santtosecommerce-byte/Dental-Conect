@@ -1,9 +1,11 @@
-AGENDA: BLOCOS LEGÍVEIS E PADRÃO ESCURO
+AGENDA NO CELULAR: LISTA DO DIA
 
-Banco: nenhuma migração.
+Banco: nenhuma migracao.
 
-Substitua no repositório (mesmos caminhos):
+Substitua no GitHub:
    src/components/AgendaGrade.jsx
    src/styles.css
 
-Envie ao GitHub. O Netlify publica sozinho.
+Netlify: Trigger deploy > Deploy project without cache.
+
+No celular a agenda vira uma lista em ordem de horario. No computador continua a grade.

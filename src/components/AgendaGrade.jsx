@@ -21,30 +21,31 @@ const BLOCK_CLASS = { agendada: 'pendente', confirmada: 'confirmado', em_atendim
 // Cores de status (documento Dental Connect). Categoria (retorno, encaixe...) fica numa faixa lateral.
 const LEGEND = [['pendente', 'Aguardando confirmação'], ['confirmado', 'Confirmada'], ['atendimento', 'Em atendimento'], ['concluido', 'Concluída'], ['faltou', 'Não compareceu'], ['cancelado', 'Cancelada'], ['evento', 'Bloqueio'], ['cat-retorno', 'Retorno'], ['cat-primeira', 'Primeira consulta'], ['cat-encaixe', 'Encaixe / urgência'], ['cat-especial', 'Procedimento especial']]
 
-// Divide em faixas os compromissos que se sobrepõem no mesmo dia
-function layoutDay(list) {
+// Divide em faixas os blocos que se sobrepõem na tela.
+// minMin = duração mínima visual (em minutos) de um bloco, pela altura mínima do texto.
+function layoutDay(list, minMin) {
   const toMs = x => new Date(x).getTime()
-  const sorted = [...list].sort((a, b) => toMs(a.at) - toMs(b.at) || toMs(b.end || b.at) - toMs(a.end || a.at))
+  const startOf = it => toMs(it.at)
+  const endOf = it => Math.max(toMs(it.end || new Date(startOf(it) + 60 * 60000)), startOf(it) + minMin * 60000)
+  const sorted = [...list].sort((a, b) => startOf(a) - startOf(b) || endOf(b) - endOf(a))
   const out = []
   let cluster = [], clusterEnd = -1
   const flush = () => {
     if (!cluster.length) return
     const lanes = []
     cluster.forEach(it => {
-      const start = toMs(it.at)
-      let lane = lanes.findIndex(end => end <= start)
+      let lane = lanes.findIndex(e => e <= startOf(it))
       if (lane === -1) { lane = lanes.length; lanes.push(0) }
-      lanes[lane] = toMs(it.end || new Date(start + 60 * 60000))
+      lanes[lane] = endOf(it)
       it._lane = lane
     })
     cluster.forEach(it => { it._cols = lanes.length; out.push(it) })
     cluster = []; clusterEnd = -1
   }
   sorted.forEach(it => {
-    const start = toMs(it.at), end = toMs(it.end || new Date(start + 60 * 60000))
-    if (cluster.length && start >= clusterEnd) flush()
+    if (cluster.length && startOf(it) >= clusterEnd) flush()
     cluster.push(it)
-    clusterEnd = Math.max(clusterEnd, end)
+    clusterEnd = Math.max(clusterEnd, endOf(it))
   })
   flush()
   return out
@@ -182,6 +183,26 @@ export default function AgendaGrade({ userId }) {
         )}
         {err && <p className="err" role="alert">{err}</p>}
 
+        {isMobile && (
+          <ol className="ag-list" aria-label="Atendimentos do dia">
+            {items.filter(i => sameDay(i.at, anchor)).sort((a, b) => new Date(a.at) - new Date(b.at)).map(i => {
+              const k = i.type === 'consulta' ? BLOCK_CLASS[i.status] : 'evento'
+              const cat = i.raw?.categoria && i.raw.categoria !== 'normal' ? 'cat-' + i.raw.categoria : ''
+              return (
+                <li key={i.key}>
+                  <button type="button" className={`ag-li ${k} ${cat}`} onClick={() => onBlock(i)}>
+                    <span className="ag-li-time">{hm(i.at)}</span>
+                    <span className="ag-li-body">
+                      <strong>{i.title}</strong>
+                      {i.sub && <small>{i.sub}</small>}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+            {items.filter(i => sameDay(i.at, anchor)).length === 0 && <li className="ag-li-empty">Nenhum atendimento neste dia.</li>}
+          </ol>
+        )}
         <div className="ag-grid" style={{ '--cols': days.length }}>
           <div className="ag-head">
             <div className="ag-gutter" />
@@ -202,7 +223,7 @@ export default function AgendaGrade({ userId }) {
                   {isToday(d) && now.getHours() >= START_H && now.getHours() < END_H && (
                     <i className="ag-now" style={{ top: ((now.getHours() - START_H) * 60 + now.getMinutes()) / 60 * px }} />
                   )}
-                  {layoutDay(items.filter(i => sameDay(i.at, d))).map(i => {
+                  {layoutDay(items.filter(i => sameDay(i.at, d)), Math.ceil(46 / px * 60)).map(i => {
                     const p = place(i, px)
                     const k = i.type === 'consulta' ? BLOCK_CLASS[i.status] : 'evento'
                     return (
