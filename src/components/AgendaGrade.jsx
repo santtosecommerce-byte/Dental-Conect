@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { loadRange, startOfDay } from '../agenda.js'
 import AppointmentForm from './Consultas.jsx'
 import { EventForm } from './Agenda.jsx'
@@ -17,7 +18,37 @@ const isToday = d => d.toDateString() === new Date().toDateString()
 const hm = iso => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 
 const BLOCK_CLASS = { agendada: 'pendente', confirmada: 'confirmado', em_atendimento: 'atendimento', concluida: 'concluido', faltou: 'faltou', cancelada: 'cancelado' }
-const LEGEND = [['pendente', 'Pendente'], ['confirmado', 'Confirmado'], ['concluido', 'Concluído'], ['cancelado', 'Cancelado'], ['evento', 'Compromisso']]
+// Cores de status (documento Dental Connect). Categoria (retorno, encaixe...) fica numa faixa lateral.
+const LEGEND = [['pendente', 'Aguardando confirmação'], ['confirmado', 'Confirmada'], ['atendimento', 'Em atendimento'], ['concluido', 'Concluída'], ['faltou', 'Não compareceu'], ['cancelado', 'Cancelada'], ['evento', 'Bloqueio'], ['cat-retorno', 'Retorno'], ['cat-primeira', 'Primeira consulta'], ['cat-encaixe', 'Encaixe / urgência'], ['cat-especial', 'Procedimento especial']]
+
+// Divide em faixas os compromissos que se sobrepõem no mesmo dia
+function layoutDay(list) {
+  const toMs = x => new Date(x).getTime()
+  const sorted = [...list].sort((a, b) => toMs(a.at) - toMs(b.at) || toMs(b.end || b.at) - toMs(a.end || a.at))
+  const out = []
+  let cluster = [], clusterEnd = -1
+  const flush = () => {
+    if (!cluster.length) return
+    const lanes = []
+    cluster.forEach(it => {
+      const start = toMs(it.at)
+      let lane = lanes.findIndex(end => end <= start)
+      if (lane === -1) { lane = lanes.length; lanes.push(0) }
+      lanes[lane] = toMs(it.end || new Date(start + 60 * 60000))
+      it._lane = lane
+    })
+    cluster.forEach(it => { it._cols = lanes.length; out.push(it) })
+    cluster = []; clusterEnd = -1
+  }
+  sorted.forEach(it => {
+    const start = toMs(it.at), end = toMs(it.end || new Date(start + 60 * 60000))
+    if (cluster.length && start >= clusterEnd) flush()
+    cluster.push(it)
+    clusterEnd = Math.max(clusterEnd, end)
+  })
+  flush()
+  return out
+}
 
 function place(it, px) {
   const d = new Date(it.at)
@@ -32,6 +63,7 @@ function place(it, px) {
 export default function AgendaGrade({ userId }) {
   const [view, setView] = useState(() => (typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches) ? 'dia' : 'semana')
   const [anchor, setAnchor] = useState(() => startOfDay(new Date()))
+  const [calOpen, setCalOpen] = useState(false)
   const [items, setItems] = useState([])
   const [err, setErr] = useState('')
   const [appt, setAppt] = useState(null)
@@ -112,7 +144,8 @@ export default function AgendaGrade({ userId }) {
             <button className="btn-ghost sm" onClick={() => shift(-1)} aria-label="Anterior">‹</button>
             <button className="btn-ghost sm" onClick={() => setAnchor(startOfDay(new Date()))}>Hoje</button>
             <button className="btn-ghost sm" onClick={() => shift(1)} aria-label="Próximo">›</button>
-            <strong className="agw-title">{titulo}</strong>
+            <button type="button" className="agw-title agw-pick" aria-haspopup="dialog" aria-expanded={calOpen}
+              onClick={() => setCalOpen(o => !o)} title="Escolher data">{titulo}<span aria-hidden="true"> ▾</span></button>
           </div>
           <div className="agw-views" role="group" aria-label="Visualização">
             <button className="chip" aria-pressed={view === 'dia'} onClick={() => setView('dia')}>Dia</button>
@@ -120,6 +153,14 @@ export default function AgendaGrade({ userId }) {
           </div>
         </div>
 
+        {calOpen && createPortal(
+          <>
+            <div className="agw-cal-bg" onClick={() => setCalOpen(false)} />
+            <div className="agw-cal-pop" role="dialog" aria-label="Escolher data">
+              <MiniCal value={anchor} onPick={d => { setAnchor(startOfDay(d)); setCalOpen(false) }} />
+              <button type="button" className="btn-ghost sm agw-cal-hoje" onClick={() => { setAnchor(startOfDay(new Date())); setCalOpen(false) }}>Ir para hoje</button>
+            </div>
+          </>, document.body)}
         {isMobile && (
           <div className="ag-strip" aria-label="Escolher dia">
             {Array.from({ length: 9 }, (_, i) => addD(anchor, i - 4)).map(d => (
@@ -161,15 +202,15 @@ export default function AgendaGrade({ userId }) {
                   {isToday(d) && now.getHours() >= START_H && now.getHours() < END_H && (
                     <i className="ag-now" style={{ top: ((now.getHours() - START_H) * 60 + now.getMinutes()) / 60 * px }} />
                   )}
-                  {items.filter(i => sameDay(i.at, d)).map(i => {
+                  {layoutDay(items.filter(i => sameDay(i.at, d))).map(i => {
                     const p = place(i, px)
                     const k = i.type === 'consulta' ? BLOCK_CLASS[i.status] : 'evento'
                     return (
-                      <button key={i.key} type="button" className={`ag-block ${k}`} style={{ top: p.top, height: p.height }}
+                      <button key={i.key} type="button" className={`ag-block ${k} ${i.raw?.categoria && i.raw.categoria !== 'normal' ? 'cat-' + i.raw.categoria : ''}`} style={{ top: p.top, height: p.height, left: `calc(${i._lane / i._cols * 100}% + 4px)`, right: `calc(${(i._cols - i._lane - 1) / i._cols * 100}% + 4px)` }}
                         onClick={() => onBlock(i)} aria-label={`${hm(i.at)} ${i.title}`}>
                         <span className="ag-time">{hm(i.at)}</span>
                         <strong className="ag-name">{i.title}</strong>
-                        {p.height >= 58 && i.sub && <small>{i.sub}</small>}
+                        {i.sub && <small>{i.sub}</small>}
                       </button>
                     )
                   })}
@@ -181,7 +222,7 @@ export default function AgendaGrade({ userId }) {
         <p className="muted small">Atualiza sozinha a cada 30 segundos. Toque em um bloco para ver ou editar.</p>
       </section>
 
-      <button type="button" className="ag-fab" aria-label="Nova consulta" onClick={() => setNewAppt(true)}>+</button>
+      {createPortal(<button type="button" className="ag-fab" aria-label="Nova consulta" onClick={() => setNewAppt(true)}>+</button>, document.body)}
       {(appt || newAppt) && (
         <AppointmentForm appt={appt} day={anchor} userId={userId}
           onClose={() => { setAppt(null); setNewAppt(false) }}
