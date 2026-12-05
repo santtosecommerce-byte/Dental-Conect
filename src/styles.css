@@ -654,3 +654,34 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
 .ag-block.evento::before{background:#5eead4}
 .ag-block:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .ag-block:hover{filter:brightness(1.08)}
+
+/* ===== Agenda no celular ===== */
+.ag-strip{display:none}
+.ag-mstats{display:none}
+.ag-fab{display:none}
+@media (max-width:899px){ .agw-views{display:none} }
+@media (max-width:640px){
+  .agw{gap:10px}
+  .agw-top{margin-bottom:6px}
+  .agw-nav{width:100%;justify-content:space-between;flex-wrap:nowrap}
+  .agw-nav .sm{padding:8px 14px;font-size:16px}
+  .agw-title{font-size:15px;margin-left:0;flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ag-strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .ag-strip::-webkit-scrollbar{display:none}
+  .ag-strip button{flex:0 0 54px;scroll-snap-align:center;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);font-weight:700;cursor:pointer}
+  .ag-strip button span{font-size:10px;text-transform:uppercase;color:var(--mute);font-weight:800}
+  .ag-strip button b{font-size:17px;font-variant-numeric:tabular-nums;padding:0 8px;border-radius:999px}
+  .ag-strip button.today b{background:#2563eb;color:#fff}
+  .ag-strip button.sel{border-color:#2563eb;box-shadow:0 0 0 2px #2563eb55}
+  .ag-mstats{display:flex;gap:8px;overflow-x:auto;margin:0 -2px 10px;padding:0 2px;scrollbar-width:none}
+  .ag-mstats span{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--mute);white-space:nowrap}
+  .ag-mstats b{color:var(--ink);margin-left:6px;font-variant-numeric:tabular-nums}
+  .ag-gutter span{font-size:10px;right:6px}
+  .ag-block{font-size:12px;padding:6px 8px 6px 11px;left:5px;right:5px}
+  .ag-name{font-size:14px}
+  .ag-block small{font-size:11px}
+  .ag-fab{display:grid;place-items:center;position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));width:62px;height:62px;border-radius:50%;border:0;background:linear-gradient(180deg,#e8c98f,#c5a36b);color:#221a09;font-size:32px;line-height:1;font-weight:700;box-shadow:0 16px 30px -10px #000d;z-index:35;cursor:pointer}
+  .ag-fab:active{transform:scale(.96)}
+  .ag-scroll{max-height:calc(100dvh - 300px);min-height:360px}
+  .ag-grid{border-radius:16px}
+}
