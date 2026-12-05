@@ -1,4 +1,4 @@
-AGENDA NO COMPUTADOR: SOBREPOSICAO EM CARTAO UNICO
+AGENDA ESTILO GOOGLE: SEMANA COM BOTAO "N CONSULTAS"
 
 Substitua no GitHub:
    src/components/AgendaGrade.jsx
@@ -6,4 +6,5 @@ Substitua no GitHub:
 
 Netlify: Trigger deploy > Deploy project without cache.
 
-Regra: ate 2 consultas ao mesmo tempo ficam lado a lado. Mais de 2 viram um cartao com uma linha por consulta.
+Dia: consultas lado a lado (como antes).
+Semana: sobreposicao vira botao "N consultas"; ao tocar, abre o dia.

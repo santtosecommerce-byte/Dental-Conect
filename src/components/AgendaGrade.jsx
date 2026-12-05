@@ -62,6 +62,21 @@ function place(it, px) {
   return { top, height }
 }
 
+// Semana: sobreposição densa vira um botão que abre o dia, como no Google Agenda
+function renderPill(i, px, openDay) {
+  const grp = [...i._group].sort((a, b) => new Date(a.at) - new Date(b.at))
+  const start = new Date(grp[0].at)
+  const end = grp.reduce((m, x) => { const e = new Date(x.end || new Date(new Date(x.at).getTime() + 60 * 60000)); return e > m ? e : m }, new Date(0))
+  const p = place({ at: start.toISOString(), end: end.toISOString() }, px)
+  return (
+    <button key={'p' + grp[0].key} type="button" className="ag-pill" style={{ top: p.top, height: Math.max(p.height, 52), left: '4px', right: '4px' }}
+      onClick={openDay} aria-label={`${grp.length} consultas. Abrir o dia.`}>
+      <strong>{grp.length} consultas</strong>
+      <small>{hm(grp[0].at)} – {hm(end.toISOString())}</small>
+    </button>
+  )
+}
+
 // Sobreposição densa (mais de 2 consultas ao mesmo tempo): um único cartão com uma linha por consulta
 function renderDense(i, px, onBlock) {
   const grp = [...i._group].sort((a, b) => new Date(a.at) - new Date(b.at))
@@ -243,8 +258,9 @@ export default function AgendaGrade({ userId }) {
                     <i className="ag-now" style={{ top: ((now.getHours() - START_H) * 60 + now.getMinutes()) / 60 * px }} />
                   )}
                   {layoutDay(items.filter(i => sameDay(i.at, d)), Math.ceil(46 / px * 60)).map(i => {
-                    if (i._cols > 2 && i._lane !== 0) return null
-                    if (i._cols > 2) return renderDense(i, px, onBlock)
+                    const weekDense = view === 'semana' && i._cols > 2
+                    if (weekDense && i._lane !== 0) return null
+                    if (weekDense) return renderPill(i, px, () => { setAnchor(startOfDay(d)); setView('dia') })
                     const p = place(i, px)
                     const k = i.type === 'consulta' ? BLOCK_CLASS[i.status] : 'evento'
                     return (
