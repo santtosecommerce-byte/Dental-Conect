@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase, configured } from './supabase'
 import { loadDay } from './agenda.js'
+import Analytics from './components/Analytics.jsx'
 import { Card, CardTitle, Kpi, Pill, EmptyState, BarChart, LineChart, Icon, Skeleton } from './components/ui.jsx'
 import { Header, PATHS } from './components/Shell.jsx'
 
@@ -84,6 +85,7 @@ export default function Dashboard({ demo, name, onNewPatient, onNewAppointment, 
 
       {demo && <div className="demo-bar"><span>Modo demonstração: os números abaixo são fictícios.</span></div>}
       {error && <p className="err" role="alert">{error}</p>}
+      <Analytics demo={demo} />
 
       <section className="hero" aria-label="Próxima consulta">
         <div>
