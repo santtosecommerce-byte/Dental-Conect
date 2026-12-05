@@ -25,7 +25,7 @@ function place(it) {
   const startMin = (d.getTime() - dayStart) / 60000 - START_H * 60
   const endMin = it.end ? (new Date(it.end).getTime() - dayStart) / 60000 - START_H * 60 : startMin + 60
   const top = Math.max(0, startMin) / 60 * HOUR_PX
-  const height = Math.max(24, (Math.min(endMin, (END_H - START_H) * 60) - Math.max(0, startMin)) / 60 * HOUR_PX)
+  const height = Math.max(46, (Math.min(endMin, (END_H - START_H) * 60) - Math.max(0, startMin)) / 60 * HOUR_PX)
   return { top, height }
 }
 
@@ -140,8 +140,9 @@ export default function AgendaGrade({ userId }) {
                     return (
                       <button key={i.key} type="button" className={`ag-block ${k}`} style={{ top: p.top, height: p.height }}
                         onClick={() => onBlock(i)} aria-label={`${hm(i.at)} ${i.title}`}>
-                        <b>{hm(i.at)}</b> <span>{i.title}</span>
-                        {p.height > 40 && i.sub && <small>{i.sub}</small>}
+                        <span className="ag-time">{hm(i.at)}</span>
+                        <strong className="ag-name">{i.title}</strong>
+                        {p.height >= 58 && i.sub && <small>{i.sub}</small>}
                       </button>
                     )
                   })}

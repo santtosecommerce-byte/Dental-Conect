@@ -1,12 +1,9 @@
-ATUALIZAÇÃO 6: CORES DA AGENDA (PENDENTE E CONFIRMADO)
+AGENDA: BLOCOS LEGÍVEIS E PADRÃO ESCURO
 
-Banco: nenhuma alteração.
+Banco: nenhuma migração.
 
-Substitua no repositório:
+Substitua no repositório (mesmos caminhos):
+   src/components/AgendaGrade.jsx
    src/styles.css
-
-Novas cores:
-- Pendente: âmbar forte (#f59e0b), texto escuro.
-- Confirmado: verde forte (#12a150), texto branco.
 
 Envie ao GitHub. O Netlify publica sozinho.

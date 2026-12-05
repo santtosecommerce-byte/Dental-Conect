@@ -627,3 +627,30 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
 :root[data-theme="light"] .ov,:root[data-theme="light"] .overlay{background:#10212bb8}
 :root[data-theme="light"] .demo-bar{background:#f6efe1;color:#7a5a24;border-color:#e6d6b3}
 :root[data-theme="light"] .tile-count{background:#c5a36b;box-shadow:0 0 0 2px #fff}
+
+/* ===== Agenda: blocos legíveis e padrão escuro ===== */
+.ag-grid{background:linear-gradient(180deg,#0c2029,#081620);border:1px solid #17313f}
+:root[data-theme="light"] .ag-grid{background:#fff;border-color:#e3eaed}
+.ag-head{background:#0c1d28}
+:root[data-theme="light"] .ag-head{background:#f7fafb}
+.ag-col{border-left-color:#16303d}
+.ag-line{border-top-color:#16303d}
+.ag-block{position:absolute;left:6px;right:6px;border:0;border-radius:12px;padding:6px 10px 6px 12px;display:flex;flex-direction:column;gap:1px;overflow:hidden;text-align:left;color:#fff;background:#2563eb;box-shadow:0 8px 18px -12px #000c;line-height:1.25;cursor:pointer;z-index:1}
+.ag-block::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:rgba(255,255,255,.6)}
+.ag-time{font-size:11px;font-weight:800;opacity:.92;font-variant-numeric:tabular-nums}
+.ag-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-block small{font-size:11px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ag-block.pendente{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#2b1700}
+.ag-block.pendente::before{background:#7c4a03}
+.ag-block.confirmado{background:linear-gradient(180deg,#22c55e,#12a150);color:#fff}
+.ag-block.concluido{background:linear-gradient(180deg,#38bdf8,#0ea5e9);color:#042334}
+.ag-block.concluido::before{background:#075985}
+.ag-block.atendimento{background:linear-gradient(180deg,#818cf8,#4f46e5);color:#fff}
+.ag-block.faltou{background:linear-gradient(180deg,#f87171,#dc2626);color:#fff}
+.ag-block.cancelado{background:#1b3442;color:#8aa6b4;box-shadow:none}
+.ag-block.cancelado .ag-name{text-decoration:line-through}
+.ag-block.cancelado::before{background:#3b5563}
+.ag-block.evento{background:linear-gradient(180deg,#0f766e,#115e59);color:#d1fae5}
+.ag-block.evento::before{background:#5eead4}
+.ag-block:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ag-block:hover{filter:brightness(1.08)}
