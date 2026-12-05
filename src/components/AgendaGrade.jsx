@@ -19,13 +19,13 @@ const hm = iso => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', m
 const BLOCK_CLASS = { agendada: 'pendente', confirmada: 'confirmado', em_atendimento: 'atendimento', concluida: 'concluido', faltou: 'faltou', cancelada: 'cancelado' }
 const LEGEND = [['pendente', 'Pendente'], ['confirmado', 'Confirmado'], ['concluido', 'Concluído'], ['cancelado', 'Cancelado'], ['evento', 'Compromisso']]
 
-function place(it) {
+function place(it, px) {
   const d = new Date(it.at)
   const dayStart = startOfDay(d).getTime()
   const startMin = (d.getTime() - dayStart) / 60000 - START_H * 60
   const endMin = it.end ? (new Date(it.end).getTime() - dayStart) / 60000 - START_H * 60 : startMin + 60
-  const top = Math.max(0, startMin) / 60 * HOUR_PX
-  const height = Math.max(46, (Math.min(endMin, (END_H - START_H) * 60) - Math.max(0, startMin)) / 60 * HOUR_PX)
+  const top = Math.max(0, startMin) / 60 * px
+  const height = Math.max(46, (Math.min(endMin, (END_H - START_H) * 60) - Math.max(0, startMin)) / 60 * px)
   return { top, height }
 }
 
@@ -39,6 +39,14 @@ export default function AgendaGrade({ userId }) {
   const [evt, setEvt] = useState(null)
   const [tick, setTick] = useState(0)
   const [now, setNow] = useState(new Date())
+  const [isMobile, setIsMobile] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches)
+  useEffect(() => {
+    const mq = matchMedia('(max-width: 640px)')
+    const h = () => setIsMobile(mq.matches)
+    mq.addEventListener('change', h)
+    return () => mq.removeEventListener('change', h)
+  }, [])
+  const px = isMobile ? 66 : HOUR_PX
 
   const days = useMemo(
     () => view === 'dia' ? [startOfDay(anchor)] : Array.from({ length: 7 }, (_, i) => addD(weekStart(anchor), i)),
@@ -112,6 +120,25 @@ export default function AgendaGrade({ userId }) {
           </div>
         </div>
 
+        {isMobile && (
+          <div className="ag-strip" aria-label="Escolher dia">
+            {Array.from({ length: 9 }, (_, i) => addD(anchor, i - 4)).map(d => (
+              <button key={d.toDateString()} type="button"
+                className={`${isToday(d) ? 'today' : ''} ${d.toDateString() === anchor.toDateString() ? 'sel' : ''}`}
+                onClick={() => setAnchor(startOfDay(d))} aria-pressed={d.toDateString() === anchor.toDateString()}>
+                <span>{DOW[d.getDay()]}</span><b>{d.getDate()}</b>
+              </button>
+            ))}
+          </div>
+        )}
+        {isMobile && (
+          <div className="ag-mstats">
+            <span>Consultas<b>{counts.total}</b></span>
+            <span>Confirmadas<b>{counts.confirmado}</b></span>
+            <span>Pendentes<b>{counts.pendente}</b></span>
+            <span>Concluídas<b>{counts.concluido}</b></span>
+          </div>
+        )}
         {err && <p className="err" role="alert">{err}</p>}
 
         <div className="ag-grid" style={{ '--cols': days.length }}>
@@ -124,18 +151,18 @@ export default function AgendaGrade({ userId }) {
             ))}
           </div>
           <div className="ag-scroll">
-            <div className="ag-body" style={{ height: HOURS.length * HOUR_PX }}>
+            <div className="ag-body" style={{ height: HOURS.length * px }}>
               <div className="ag-gutter">
-                {HOURS.map(h => <span key={h} style={{ top: (h - START_H) * HOUR_PX }}>{pad(h)}:00</span>)}
+                {HOURS.map(h => <span key={h} style={{ top: (h - START_H) * px }}>{pad(h)}:00</span>)}
               </div>
               {days.map(d => (
                 <div key={d.toDateString()} className="ag-col">
-                  {HOURS.map(h => <i key={h} className="ag-line" style={{ top: (h - START_H) * HOUR_PX }} />)}
+                  {HOURS.map(h => <i key={h} className="ag-line" style={{ top: (h - START_H) * px }} />)}
                   {isToday(d) && now.getHours() >= START_H && now.getHours() < END_H && (
-                    <i className="ag-now" style={{ top: ((now.getHours() - START_H) * 60 + now.getMinutes()) / 60 * HOUR_PX }} />
+                    <i className="ag-now" style={{ top: ((now.getHours() - START_H) * 60 + now.getMinutes()) / 60 * px }} />
                   )}
                   {items.filter(i => sameDay(i.at, d)).map(i => {
-                    const p = place(i)
+                    const p = place(i, px)
                     const k = i.type === 'consulta' ? BLOCK_CLASS[i.status] : 'evento'
                     return (
                       <button key={i.key} type="button" className={`ag-block ${k}`} style={{ top: p.top, height: p.height }}
@@ -154,6 +181,7 @@ export default function AgendaGrade({ userId }) {
         <p className="muted small">Atualiza sozinha a cada 30 segundos. Toque em um bloco para ver ou editar.</p>
       </section>
 
+      <button type="button" className="ag-fab" aria-label="Nova consulta" onClick={() => setNewAppt(true)}>+</button>
       {(appt || newAppt) && (
         <AppointmentForm appt={appt} day={anchor} userId={userId}
           onClose={() => { setAppt(null); setNewAppt(false) }}
