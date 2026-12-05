@@ -3,46 +3,29 @@ import { useEffect, useState } from 'react'
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 const jaInstalado = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
 
-// Cada passo tem uma ilustração simples: a área destacada mostra onde tocar.
-const GUIA = {
-  iphone: {
-    nome: 'iPhone', via: 'pelo Safari',
-    passos: [
-      { t: 'Toque em Compartilhar', d: 'O quadrado com a seta, na barra de baixo do Safari.', mk: 'share' },
-      { t: 'Adicionar à Tela de Início', d: 'Role a lista para baixo e toque nessa opção.', mk: 'menu' },
-      { t: 'Toque em Adicionar', d: 'No canto superior direito.', mk: 'add' },
-      { t: 'Pronto!', d: 'O ícone do Dental Connect aparece na sua tela inicial.', mk: 'home' },
-    ],
-  },
-  android: {
-    nome: 'Android', via: 'pelo Chrome',
-    passos: [
-      { t: 'Toque nos três pontinhos', d: 'No canto superior direito do Chrome.', mk: 'dots' },
-      { t: 'Instalar app', d: 'Ou “Adicionar à tela inicial”, dependendo do celular.', mk: 'menuA' },
-      { t: 'Confirme', d: 'Toque em Instalar na janela que aparecer.', mk: 'confirm' },
-      { t: 'Pronto!', d: 'O ícone aparece junto dos seus outros apps.', mk: 'homeA' },
-    ],
-  },
+const PASSOS = {
+  iphone: ['Toque em Compartilhar, o quadrado com a seta, na barra do Safari.', 'Role a lista e toque em Adicionar à Tela de Início.', 'Toque em Adicionar, no canto superior direito.', 'Pronto: o ícone aparece na sua tela inicial.'],
+  android: ['Toque nos três pontinhos, no canto superior direito do Chrome.', 'Toque em Instalar app ou Adicionar à tela inicial.', 'Confirme em Instalar.', 'Pronto: o ícone aparece junto dos seus apps.'],
 }
 
-// Ilustração do celular, com a parte que deve ser tocada destacada
-function Mock({ kind }) {
-  return (
-    <div className="ig2-phone" aria-hidden="true">
-      <div className="ig2-notch" />
-      <div className="ig2-screen">
-        {kind === 'share' && <><div className="ig2-bar" /><div className="ig2-bottom"><span>‹</span><span>›</span><span className="ig2-hl ig2-share">⇪</span><span>▢</span><span>⧉</span></div></>}
-        {kind === 'menu' && <div className="ig2-list"><span>Copiar</span><span>Adicionar Favorito</span><span className="ig2-hl ig2-row">Adicionar à Tela de Início</span><span>Imprimir</span></div>}
-        {kind === 'add' && <div className="ig2-add"><span>Cancelar</span><span className="ig2-hl ig2-pill">Adicionar</span><div className="ig2-app">DC</div></div>}
-        {kind === 'home' && <div className="ig2-grid">{[...Array(8)].map((_, i) => <i key={i} />)}<div className="ig2-app ig2-hl">DC</div></div>}
-        {kind === 'dots' && <><div className="ig2-bar"><span className="ig2-hl ig2-dots">⋮</span></div><div className="ig2-content" /></>}
-        {kind === 'menuA' && <div className="ig2-list ig2-listA"><span>Nova guia</span><span>Favoritos</span><span className="ig2-hl ig2-row">Instalar app</span><span>Compartilhar</span></div>}
-        {kind === 'confirm' && <div className="ig2-dialog"><b>Instalar Dental Connect?</b><span className="ig2-hl ig2-pill">Instalar</span></div>}
-        {kind === 'homeA' && <div className="ig2-grid">{[...Array(8)].map((_, i) => <i key={i} />)}<div className="ig2-app ig2-hl">DC</div></div>}
-      </div>
-    </div>
-  )
-}
+const APPLE = (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+    <path d="M16.4 12.6c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.4.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.2-2.5 1.2-2.6 0 0-2.7-1-2.7-4.2zM14.1 5.4c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z" />
+  </svg>
+)
+const ROBO = (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+    <path d="M7 9.5a5 5 0 0 1 10 0z" />
+    <rect x="7" y="10.5" width="10" height="8" rx="1.5" />
+    <rect x="4.5" y="10.5" width="1.8" height="6" rx=".9" />
+    <rect x="17.7" y="10.5" width="1.8" height="6" rx=".9" />
+    <rect x="9" y="18.5" width="2" height="3" rx="1" />
+    <rect x="13" y="18.5" width="2" height="3" rx="1" />
+    <path d="M8.6 6.4l-1.2-1.6M15.4 6.4l1.2-1.6" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+    <circle cx="10" cy="7.6" r=".7" fill="#0c1d28" />
+    <circle cx="14" cy="7.6" r=".7" fill="#0c1d28" />
+  </svg>
+)
 
 export default function InstalarApp() {
   const [instalado, setInstalado] = useState(false)
@@ -62,7 +45,7 @@ export default function InstalarApp() {
   }, [])
 
   if (instalado) return null
-  if (pronto) return <p className="ig2-ok" role="status">Dental Connect instalado neste aparelho.</p>
+  if (pronto) return <p className="im-ok" role="status">Dental Connect instalado neste aparelho.</p>
 
   async function instalarAndroid() {
     if (!evento) return
@@ -72,46 +55,35 @@ export default function InstalarApp() {
     setEvento(null)
   }
 
-  const chave = aberto
-  const g = chave ? GUIA[chave] : null
+  const cartoes = [
+    { k: 'iphone', t: 'iPhone', s: 'iOS · Safari' },
+    { k: 'android', t: 'Android', s: 'Chrome' },
+  ]
 
   return (
-    <section className="ig2" aria-label="Instalar o Dental Connect no celular">
-      <p className="ig2-kicker">Instale no seu celular</p>
-      <div className="ig2-cards">
-        {['iphone', 'android'].map(k => (
-          <button key={k} type="button" className={`ig2-card ${(k === 'iphone') === ios ? 'on' : ''}`}
-            aria-expanded={aberto === k} onClick={() => setAberto(aberto === k ? null : k)}>
-            <span className="ig2-ico" aria-hidden="true">▯</span>
-            <span className="ig2-title">{GUIA[k].nome}</span>
-            <span className="ig2-sub">{k === 'iphone' ? 'iOS · Safari' : 'Chrome'}</span>
+    <section className="im" aria-label="Instalar o Dental Connect no celular">
+      <p className="im-titulo">Instale no seu celular</p>
+      <div className="im-cards">
+        {cartoes.map(c => (
+          <button key={c.k} type="button" className={`im-card ${(c.k === 'iphone') === ios ? 'on' : ''}`} onClick={() => setAberto(c.k)}>
+            <span className="im-ico">{c.k === 'iphone' ? APPLE : ROBO}</span>
+            <span className="im-nome">{c.t}</span>
+            <span className="im-sub">{c.s}</span>
           </button>
         ))}
       </div>
 
-      {g && (
-        <div className="ig2-panel">
-          <div className="ig2-head">
-            <span className="ig2-ico" aria-hidden="true">▯</span>
-            <strong>{g.nome}</strong>
-            <span className="ig2-tag">{g.via}</span>
+      {aberto && (
+        <div className="im-fundo" onClick={() => setAberto(null)}>
+          <div className="im-folha" role="dialog" aria-label={`Como instalar no ${aberto === 'iphone' ? 'iPhone' : 'Android'}`} onClick={e => e.stopPropagation()}>
+            <div className="im-grip" />
+            <h3 className="im-h">{aberto === 'iphone' ? 'iPhone · pelo Safari' : 'Android · pelo Chrome'}</h3>
+            {aberto === 'android' && evento && <button type="button" className="im-btn" onClick={instalarAndroid}>Instalar agora</button>}
+            <ol className="im-passos">
+              {PASSOS[aberto].map((p, i) => <li key={i}><b>{i + 1}</b><span>{p}</span></li>)}
+            </ol>
+            <button type="button" className="im-fechar" onClick={() => setAberto(null)}>Fechar</button>
           </div>
-          {chave === 'android' && evento && <button type="button" className="ig2-btn" onClick={instalarAndroid}>Instalar agora</button>}
-          <ol className="ig2-steps">
-            {g.passos.map((p, i) => (
-              <li key={i} className="ig2-step">
-                <Mock kind={p.mk} />
-                <div className="ig2-text">
-                  <span className="ig2-num">{i + 1}</span>
-                  <b>{p.t}</b>
-                  <p>{p.d}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <button type="button" className="ig2-other" onClick={() => setAberto(chave === 'iphone' ? 'android' : 'iphone')}>
-            {chave === 'iphone' ? 'Usa Android? Ver como instalar' : 'Usa iPhone? Ver como instalar'}
-          </button>
         </div>
       )}
     </section>

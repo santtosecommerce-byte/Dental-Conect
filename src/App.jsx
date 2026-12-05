@@ -8,12 +8,14 @@ import { Sidebar, BottomNav, NAV } from './components/Shell.jsx'
 import { EmptyState } from './components/ui.jsx'
 import Logo from './components/Logo.jsx'
 import ThemeToggle from './components/ThemeToggle.jsx'
+import InstalarApp from './components/InstalarApp.jsx'
 import GlobalSearch from './components/GlobalSearch.jsx'
+import Marketing from './components/Marketing.jsx'
 import './styles.css'
 
 const routeFromHash = () => {
   const h = location.hash.slice(1)
-  return NAV.some(n => n.id === h) ? h : 'inicio'
+  return (NAV.some(n => n.id === h) || h === 'marketing') ? h : 'inicio'
 }
 
 function Login() {
@@ -29,6 +31,7 @@ function Login() {
   return (
     <div className="login-wrap">
       <ThemeToggle className="theme-login" />
+      <InstalarApp />
       <form className="login card" onSubmit={submit}>
         <Logo size={240} full />
         <p className="muted center">Entre para acessar o consultório</p>
@@ -104,6 +107,9 @@ function Shell({ route, demo, role, userId, name, onSignOut, onNewPatient, newPa
         {route === 'agenda' && (demo
           ? <EmptyState title="Agenda" text="Conecte o banco de dados para criar compromissos e avisos." />
           : <AgendaGrade userId={userId} />)}
+        {route === 'marketing' && (demo
+          ? <EmptyState title="Marketing" text="Conecte o banco de dados para criar rascunhos." />
+          : <Marketing role={role} />)}
         {(route === 'whatsapp' || route === 'financeiro') && (
           <EmptyState title="Em breve" text="Este módulo entra na próxima etapa de desenvolvimento." />
         )}

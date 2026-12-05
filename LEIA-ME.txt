@@ -1,11 +1,8 @@
-GUIA DE INSTALACAO NO CELULAR (passo a passo com ilustracao)
-
-Banco: nenhuma migracao.
+INSTALACAO: ICONES APPLE (iPhone) E ROBO (Android)
 
 Substitua no GitHub (mesmos caminhos):
    src/components/InstalarApp.jsx
+   src/App.jsx
    src/styles.css
 
 Netlify: Trigger deploy > Deploy project without cache.
-
-A tela de entrada mostra os cartoes iPhone e Android. Ao tocar, abre o passo a passo.
