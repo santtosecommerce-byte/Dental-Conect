@@ -827,3 +827,17 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
   .ag-li.cat-especial::before{background:#A142F4}
   .ag-li-empty{color:var(--mute);text-align:center;padding:28px 0;font-size:14px}
 }
+
+/* ===== Sobreposição densa no computador: cartão com lista ===== */
+.ag-cluster{position:absolute;z-index:1;background:linear-gradient(180deg,#132d3b,#0b1e29);border:1px solid #2a4f60;border-radius:12px;padding:6px 6px 4px;overflow:hidden;box-shadow:0 10px 20px -14px #000c}
+.ag-cluster-h{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#8fb3c2;margin:0 2px 5px}
+.ag-mini{display:grid;grid-template-columns:42px minmax(0,1fr);gap:6px;align-items:center;width:100%;border:0;border-radius:7px;padding:3px 7px;margin-bottom:3px;font:600 11px/1.2 Manrope,system-ui,sans-serif;color:#fff;text-align:left;cursor:pointer;background:#4285F4}
+.ag-mini b{font-variant-numeric:tabular-nums;font-weight:800}
+.ag-mini span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-mini.pendente{background:#FBBC04;color:#2b1f00}
+.ag-mini.confirmado{background:#4285F4}
+.ag-mini.atendimento{background:#164A5E}
+.ag-mini.concluido{background:#34A853}
+.ag-mini.faltou{background:#B3261E}
+.ag-mini.cancelado{background:#EA4335;opacity:.85}
+.ag-mini.evento{background:#5F6368}

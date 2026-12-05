@@ -39,7 +39,8 @@ function layoutDay(list, minMin) {
       lanes[lane] = endOf(it)
       it._lane = lane
     })
-    cluster.forEach(it => { it._cols = lanes.length; out.push(it) })
+    const group = cluster
+    group.forEach(it => { it._cols = lanes.length; it._group = group; out.push(it) })
     cluster = []; clusterEnd = -1
   }
   sorted.forEach(it => {
@@ -59,6 +60,24 @@ function place(it, px) {
   const top = Math.max(0, startMin) / 60 * px
   const height = Math.max(46, (Math.min(endMin, (END_H - START_H) * 60) - Math.max(0, startMin)) / 60 * px)
   return { top, height }
+}
+
+// Sobreposição densa (mais de 2 consultas ao mesmo tempo): um único cartão com uma linha por consulta
+function renderDense(i, px, onBlock) {
+  const grp = [...i._group].sort((a, b) => new Date(a.at) - new Date(b.at))
+  const start = grp.reduce((m, x) => (new Date(x.at) < m ? new Date(x.at) : m), new Date(grp[0].at))
+  const end = grp.reduce((m, x) => { const e = new Date(x.end || new Date(new Date(x.at).getTime() + 60 * 60000)); return e > m ? e : m }, new Date(0))
+  const p = place({ at: start.toISOString(), end: end.toISOString() }, px)
+  return (
+    <div key={'c' + grp[0].key} className="ag-cluster" style={{ top: p.top, height: p.height, left: '4px', right: '4px' }}>
+      <div className="ag-cluster-h">{grp.length} atendimentos</div>
+      {grp.map(x => (
+        <button key={x.key} type="button" className={`ag-mini ${x.type === 'consulta' ? BLOCK_CLASS[x.status] : 'evento'}`} onClick={() => onBlock(x)}>
+          <b>{hm(x.at)}</b><span>{x.title}{x.sub ? ' · ' + x.sub : ''}</span>
+        </button>
+      ))}
+    </div>
+  )
 }
 
 export default function AgendaGrade({ userId }) {
@@ -224,6 +243,8 @@ export default function AgendaGrade({ userId }) {
                     <i className="ag-now" style={{ top: ((now.getHours() - START_H) * 60 + now.getMinutes()) / 60 * px }} />
                   )}
                   {layoutDay(items.filter(i => sameDay(i.at, d)), Math.ceil(46 / px * 60)).map(i => {
+                    if (i._cols > 2 && i._lane !== 0) return null
+                    if (i._cols > 2) return renderDense(i, px, onBlock)
                     const p = place(i, px)
                     const k = i.type === 'consulta' ? BLOCK_CLASS[i.status] : 'evento'
                     return (

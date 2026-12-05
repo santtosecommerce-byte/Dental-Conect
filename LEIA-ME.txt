@@ -1,6 +1,4 @@
-AGENDA NO CELULAR: LISTA DO DIA
-
-Banco: nenhuma migracao.
+AGENDA NO COMPUTADOR: SOBREPOSICAO EM CARTAO UNICO
 
 Substitua no GitHub:
    src/components/AgendaGrade.jsx
@@ -8,4 +6,4 @@ Substitua no GitHub:
 
 Netlify: Trigger deploy > Deploy project without cache.
 
-No celular a agenda vira uma lista em ordem de horario. No computador continua a grade.
+Regra: ate 2 consultas ao mesmo tempo ficam lado a lado. Mais de 2 viram um cartao com uma linha por consulta.
