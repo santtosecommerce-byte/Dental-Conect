@@ -26,6 +26,7 @@ export default function AppointmentForm({ appt, day, userId, onClose, onSaved })
   const [start, setStart] = useState(toLocal(d0))
   const [dur, setDur] = useState(isEdit ? Math.round((new Date(raw.ends_at) - new Date(raw.starts_at)) / 60000) : 60)
   const [status, setStatus] = useState(raw?.status || 'agendada')
+  const [categoria, setCategoria] = useState(raw?.categoria || 'normal')
   const [notes, setNotes] = useState(raw?.notes || '')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -75,7 +76,7 @@ export default function AppointmentForm({ appt, day, userId, onClose, onSaved })
     const st = override || status
     setBusy(true)
     const payload = { starts_at: starts.toISOString(), ends_at: ends.toISOString(), procedure_id: proc,
-      professional_id: prof, notes: notes.trim() || null, status: st }
+      professional_id: prof, notes: notes.trim() || null, status: st, categoria }
     const res = isEdit
       ? await supabase.from('appointments').update(payload).eq('id', appt.id)
       : await supabase.from('appointments').insert({ ...payload, patient_id: patient.id, created_by: userId })
@@ -120,6 +121,9 @@ export default function AppointmentForm({ appt, day, userId, onClose, onSaved })
             {[30, 60, 90, 120, 150, 180].map(m => <option key={m} value={m}>{m >= 60 ? `${m / 60}${m % 60 ? ',5' : ''} h` : `${m} min`}</option>)}
           </select></label>
         </div>
+        <label>Tipo de atendimento<select value={categoria} onChange={e => setCategoria(e.target.value)}>
+          <option value="normal">Normal</option><option value="primeira">Primeira consulta</option><option value="retorno">Retorno</option><option value="encaixe">Encaixe / urgência</option><option value="especial">Procedimento especial</option>
+        </select></label>
         {isEdit && <label>Status<select value={status} onChange={e => setStatus(e.target.value)}>
           {STATUS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>}
         <label>Observações<textarea rows={3} maxLength={500} value={notes} onChange={e => setNotes(e.target.value)} /></label>

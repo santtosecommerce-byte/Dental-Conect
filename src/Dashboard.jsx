@@ -169,6 +169,7 @@ export default function Dashboard({ demo, name, onNewPatient, onNewAppointment, 
           <div className="quick">
             <button onClick={onNewPatient}><Icon d={PATHS.pacientes} />Cadastrar paciente</button>
             <button onClick={onNewAppointment}><Icon d={PATHS.agenda} />Agendar consulta</button>
+            <button onClick={() => onNavigate('marketing')}><Icon d={PATHS.wa} />Marketing</button>
           </div>
         </Card>
       </div>

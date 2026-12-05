@@ -25,7 +25,9 @@ export default function DueReminders({ userId }) {
         live.forEach(r => {
           if (shownOnDevice.has(r.id)) return
           shownOnDevice.add(r.id)
-          new Notification(r.agenda_events.title, { body: `${fmt(r.agenda_events.starts_at)} · ${offsetLabel(r.offset_minutes)}` })
+          const n = new Notification(r.agenda_events.title, { body: `${fmt(r.agenda_events.starts_at)} · ${offsetLabel(r.offset_minutes)}`, tag: r.id })
+          // Ao tocar na notificação: abre o app, marca como visto no banco e some da tela
+          n.onclick = () => { window.focus(); markSeen(r.id); n.close() }
         })
       }
     }
@@ -34,12 +36,14 @@ export default function DueReminders({ userId }) {
     return () => { alive = false; clearInterval(t) }
   }, [userId])
 
-  async function dismiss(id) {
-    const { error } = await supabase.from('event_reminders')
-      .update({ status: 'exibido', seen_at: new Date().toISOString() }).eq('id', id)
-    if (error) return setErr('Não foi possível marcar o aviso como visto.')
+  async function markSeen(id) {
+    const { data, error } = await supabase.from('event_reminders')
+      .update({ status: 'exibido', seen_at: new Date().toISOString() }).eq('id', id).select('id')
+    // Sem erro mas sem linha alterada = o banco não aceitou a gravação
+    if (error || !data?.length) return setErr('Não foi possível salvar o aviso como visto. Tente de novo.')
     setDue(d => d.filter(x => x.id !== id))
   }
+  const dismiss = markSeen
 
   const canOsNotify = typeof Notification !== 'undefined' && Notification.permission === 'default'
   if (!due.length && !err && !canOsNotify) return null
