@@ -685,3 +685,33 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
   .ag-scroll{max-height:calc(100dvh - 300px);min-height:360px}
   .ag-grid{border-radius:16px}
 }
+
+/* ===== Acabamento premium no celular ===== */
+:root .gsearch-field input{background:transparent;border:0;box-shadow:none;padding:13px 0;font-size:16px}
+:root .gsearch-field{background:#0f2430;border:1px solid #1d3b4a;border-radius:16px;padding:0 14px}
+:root[data-theme="light"] .gsearch-field input{background:transparent}
+@media (max-width:640px){
+  .content{padding:16px 14px 118px}
+  .page-head{margin-bottom:14px}
+  .page-head h1{font-size:28px;letter-spacing:-.02em}
+  .page-head .date{font-size:11px;letter-spacing:.08em}
+  .hero{border-radius:24px;padding:18px 18px;box-shadow:0 18px 36px -18px #000c;margin-bottom:14px}
+  .hero strong{font-size:19px}
+  .hero span{font-size:13px}
+  .kpi-grid{gap:10px;margin-bottom:12px}
+  .kpi{padding:15px;border-radius:20px;background:linear-gradient(160deg,#10293a,#0b1d28);box-shadow:0 12px 26px -18px #000c}
+  .kpi-value{font-size:26px}
+  .kpi-label{font-size:12px}
+  .card{border-radius:20px;padding:16px;box-shadow:0 12px 28px -20px #000c}
+  .card-title{margin-bottom:10px}
+  .card-title h2,h2{font-size:15px}
+  .list-row{padding:12px 0}
+  .pill{font-size:11px;padding:3px 9px}
+  .quick button{border-radius:16px}
+  .bottom-nav{border-radius:24px 24px 0 0;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(12,29,40,.9);border-top:1px solid #1d3b4a;box-shadow:0 -12px 30px -18px #000c}
+  .bottom-nav a{font-size:10.5px;border-radius:16px}
+  .bottom-nav a.on{background:#2563eb22}
+  .ag-gutter span:first-child{transform:none}
+  .ag-grid{border-radius:20px;box-shadow:0 16px 36px -22px #000c}
+  .agw-stats div,.ag-mstats span{box-shadow:0 6px 14px -12px #000c}
+}
