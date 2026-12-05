@@ -715,3 +715,28 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
   .ag-grid{border-radius:20px;box-shadow:0 16px 36px -22px #000c}
   .agw-stats div,.ag-mstats span{box-shadow:0 6px 14px -12px #000c}
 }
+
+/* ===== Formulários (janelas) no celular: escala correta ===== */
+@media (max-width:640px){
+  .ov,.overlay{align-items:flex-end}
+  .sheet{max-height:94dvh;max-height:94vh;border-radius:24px 24px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
+  .sheet h2{font-size:20px;margin:0 0 10px;line-height:1.2}
+  .sheet label{font-size:12px;margin-bottom:10px;font-weight:700}
+  .sheet label input,.sheet label select,.sheet label textarea{margin-top:5px}
+  .sheet input,.sheet select,.sheet textarea{font-size:15px;padding:10px 12px;border-radius:14px;min-height:44px;width:100%;max-width:100%}
+  .sheet textarea{min-height:84px}
+  .sheet input[type=datetime-local],.sheet input[type=date]{min-width:0;width:100%;font-size:14px;text-align:left;-webkit-appearance:none;appearance:none;padding-right:10px}
+  .sheet .field-row{grid-template-columns:minmax(0,1fr);gap:0}
+  .sheet .two{grid-template-columns:minmax(0,1fr)}
+  .sheet .chips{gap:6px;margin-bottom:10px}
+  .sheet .chip{padding:6px 11px;font-size:12px;border-radius:999px}
+  .sheet .btn,.sheet .btn-ghost,.sheet .btn-gold{padding:12px 14px;font-size:15px;border-radius:14px;min-height:46px}
+  .sheet .foot,.sheet-foot{gap:10px;padding-top:10px}
+  .sheet .actions{margin:12px 0 6px}
+  .sheet .actions .btn,.sheet .actions .btn.ghost{flex:1;min-width:0}
+  .sheet .grip{margin-bottom:10px}
+  .sheet fieldset{margin-top:0}
+  .sheet fieldset legend{font-size:12px}
+  .sheet .small{font-size:12px}
+  .sheet .link{font-size:12px}
+}
