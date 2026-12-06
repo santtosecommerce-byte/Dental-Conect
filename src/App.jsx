@@ -13,6 +13,10 @@ import GlobalSearch from './components/GlobalSearch.jsx'
 import Marketing from './components/Marketing.jsx'
 import WhatsApp from './components/WhatsApp.jsx'
 import Financeiro from './components/Financeiro.jsx'
+import Notificacoes from './components/Notificacoes.jsx'
+import LicencaAviso from './components/LicencaAviso.jsx'
+import CadastroProfissional from './components/CadastroProfissional.jsx'
+import Politica from './components/Politica.jsx'
 import './styles.css'
 
 const routeFromHash = () => {
@@ -66,6 +70,15 @@ export default function App() {
     if (!configured) { setSession(null); return }
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    // Proteção: encerra a sessão após 20 minutos sem uso (computador compartilhado, celular perdido)
+    const LIMITE_MS = 20 * 60 * 1000
+    let timer
+    const reiniciar = () => { clearTimeout(timer); timer = setTimeout(() => supabase.auth.signOut(), LIMITE_MS) }
+    const eventos = ['pointerdown', 'keydown', 'scroll', 'touchstart']
+    eventos.forEach(ev => window.addEventListener(ev, reiniciar, { passive: true }))
+    reiniciar()
+    const vis = () => { if (document.visibilityState === 'visible') reiniciar() }
+    document.addEventListener('visibilitychange', vis)
     return () => data.subscription.unsubscribe()
   }, [])
 
@@ -79,6 +92,8 @@ export default function App() {
   if (!configured) return <Shell route={route} demo name="Ananda" />
 
   if (session === undefined || (session && !profile)) return <div className="center-msg">Carregando…</div>
+  if (!session && window.location.hash === '#cadastro') return <CadastroProfissional />
+  if (!session && window.location.hash === '#politica') return <Politica />
   if (!session) return <Login />
   if (!profile.active) return (
     <div className="center-msg">
@@ -98,7 +113,8 @@ function Shell({ route, demo, role, userId, name, onSignOut, onNewPatient, newPa
     <div className="app">
       <Sidebar current={route} onNavigate={go} />
       <main className="content" id="main" tabIndex={-1}>
-        {!demo && <GlobalSearch />}
+        {!demo && <LicencaAviso />}
+        {!demo && <div className="topbar-acoes"><GlobalSearch /><Notificacoes /></div>}
         {route === 'inicio' && (
           <Dashboard demo={demo} name={name} onNewPatient={onNewPatient || (() => go('pacientes'))}
                      onNewAppointment={() => go('agenda')} onNavigate={go} />

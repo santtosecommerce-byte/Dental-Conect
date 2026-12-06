@@ -965,3 +965,58 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
 .fin-acoes{grid-column:1/-1;display:flex;gap:8px}
 .fin-acoes .btn,.fin-acoes .btn-ghost{flex:1}
 @media (max-width:520px){.fin-form{grid-template-columns:1fr}}
+
+/* ===== Sino de notificações e contadores coloridos ===== */
+.topbar-acoes{display:flex;align-items:center;gap:10px}
+.bell-wrap{position:relative}
+.bell{position:relative;width:42px;height:42px;display:grid;place-items:center;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.bell:hover{border-color:#c5a36b}
+.nbadge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:11px;font-weight:800;line-height:1;box-shadow:0 0 0 2px var(--card)}
+.nb-red{background:#dc2626;color:#fff}
+.nb-gold{background:#c5a36b;color:#221a09}
+.nb-blue{background:#2563eb;color:#fff}
+.bell-pop{position:absolute;right:0;top:50px;width:300px;max-width:88vw;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;z-index:60;box-shadow:0 20px 40px -20px #000c}
+.bell-legenda{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:11px;color:var(--mute);margin-bottom:10px}
+.bell-legenda span{display:flex;align-items:center;gap:5px}
+.dot-red,.dot-gold,.dot-blue{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot-red{background:#dc2626}.dot-gold{background:#c5a36b}.dot-blue{background:#2563eb}
+.bell-item{border-left:3px solid;border-radius:10px;padding:9px 10px;margin-top:8px;background:var(--gold-soft,#f6efe1)}
+.bell-item b{display:block;font-size:13px}
+.bell-item small{color:var(--mute);font-size:12px}
+.bi-red{border-color:#dc2626}.bi-gold{border-color:#c5a36b}.bi-blue{border-color:#2563eb}
+.bell-vazio{margin:6px 0 0}
+.aniv-btn{position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px Manrope,system-ui,sans-serif;cursor:pointer}
+.aniv-btn:hover{border-color:#2563eb}
+.aniv-ico{font-size:16px}
+.aniv-btn .nbadge{position:static;margin-left:auto}
+.aniv-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.aniv-item{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:10px;border-radius:12px;border:1px solid var(--line)}
+.aniv-item.hoje{border-color:#2563eb;background:#2563eb12}
+.aniv-dia{font-weight:800;font-variant-numeric:tabular-nums;color:#2563eb}
+.aniv-nome small{display:block;color:#2563eb;font-size:11px;font-weight:800;text-transform:uppercase}
+
+/* ===== Aviso de licença (modo somente leitura) ===== */
+.licenca-aviso{background:#dc262622;color:#fca5a5;border:1px solid #dc262666;border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:13px}
+.licenca-aviso b{color:#fecaca}
+
+/* ===== Cadastro público de dentistas ===== */
+.cad-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 420px at 85% -10%,#1d3d4e,transparent 60%),linear-gradient(160deg,#0c1d28,#081620)}
+.cad-card{width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;display:grid;gap:12px;box-shadow:0 24px 50px -28px #000}
+.cad-card h1{font:700 24px "Playfair Display",Georgia,serif;margin:0;color:var(--ink)}
+.cad-over{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#c5a36b;margin:0}
+.cad-card label{display:grid;gap:6px;font-size:13px;font-weight:700}
+.cad-card input,.cad-card select{min-height:44px}
+.cad-linha{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.cad-check{display:flex!important;gap:10px;align-items:flex-start;font-weight:400!important;font-size:13px;color:var(--mute)}
+.cad-check input{width:auto;min-height:auto;margin-top:3px}
+.cad-check a{color:#e8c98f}
+
+/* ===== Política de privacidade ===== */
+.pol-wrap{min-height:100vh;padding:24px 16px 48px;background:radial-gradient(900px 420px at 85% -10%,#1d3d4e,transparent 60%),linear-gradient(160deg,#0c1d28,#081620)}
+.pol-card{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;line-height:1.6}
+.pol-card h1{font:700 26px "Playfair Display",Georgia,serif;margin:6px 0 12px;color:var(--ink)}
+.pol-card h2{font-size:16px;margin:22px 0 8px;color:var(--ink)}
+.pol-card p{margin:0 0 8px;color:var(--mute);font-size:14px}
+.pol-aviso{background:#f59e0b22;color:#f7c05a!important;border:1px solid #f59e0b55;border-radius:12px;padding:10px 12px;font-weight:700}
+.pol-volta{margin-top:22px!important}
+.pol-volta a{color:#e8c98f}

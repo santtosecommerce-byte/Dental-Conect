@@ -26,6 +26,10 @@ Deno.serve(async (req) => {
     const { data: prof } = await sb.from('profiles').select('role, active').eq('id', user.id).single()
     if (!prof?.active || prof.role !== 'admin') return json({ error: 'Somente administrador' }, 403)
 
+    // Licença: com o sistema em modo somente leitura, a IA também fica bloqueada
+    const { data: licOk } = await sb.rpc('licenca_ok')
+    if (licOk !== true) return json({ error: 'Licença inativa. Recurso indisponível.' }, 402)
+
     const body = await req.json().catch(() => ({}))
     const objetivo = String(body.objetivo ?? '').trim()
     const tratamento = String(body.tratamento ?? '').trim()
