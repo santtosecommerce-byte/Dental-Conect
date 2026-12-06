@@ -3,6 +3,7 @@ import { Icon } from './ui.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 
 export const PATHS = {
+  marketing: 'M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1zM15 9.5a3.5 3.5 0 0 1 0 5M18.5 6.5a8 8 0 0 1 0 11',
   inicio: 'M3 12l9-8 9 8M5 10v10h14V10',
   pacientes: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M17 5a3.5 3.5 0 010 6.5M19 15c2 .7 3 2.3 3 5',
   agenda: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',

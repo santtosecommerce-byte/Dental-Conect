@@ -27,7 +27,11 @@ export default function Marketing({ role }) {
     setErr(''); setMsg(''); setBusy(true)
     const { data, error } = await supabase.functions.invoke('gerar-rascunho', { body: { objetivo, tratamento, tom } })
     setBusy(false)
-    if (error || data?.error) return setErr(data?.error || 'Não foi possível gerar o rascunho.')
+    if (error || data?.error) {
+      let detalhe = data?.error || error?.message || 'erro desconhecido'
+      try { const ctx = await error?.context?.json?.(); if (ctx?.error) detalhe = ctx.error } catch {}
+      return setErr(`Não foi possível gerar o rascunho. Detalhe: ${detalhe}`)
+    }
     setRascunho(data)
     setNome(`${tratamento || 'Campanha'} · ${new Date().toLocaleDateString('pt-BR')}`)
   }

@@ -45,16 +45,48 @@ export default function DueReminders({ userId }) {
   }
   const dismiss = markSeen
 
-  const canOsNotify = typeof Notification !== 'undefined' && Notification.permission === 'default'
-  if (!due.length && !err && !canOsNotify) return null
+  // Estado do aviso do aparelho: pedido, confirmação e lembrança da escolha
+  const [perm, setPerm] = useState(() => (typeof Notification !== 'undefined' ? Notification.permission : 'indisponivel'))
+  const [fechado, setFechado] = useState(() => localStorage.getItem('dc-avisos-ok') === '1')
+  const [ativado, setAtivado] = useState(false)
+
+  function lembrarEscolha() {
+    localStorage.setItem('dc-avisos-ok', '1')
+    setFechado(true)
+  }
+  async function ativarAvisos() {
+    const r = await Notification.requestPermission()
+    setPerm(r)
+    lembrarEscolha()
+    if (r === 'granted') {
+      setAtivado(true)
+      setTimeout(() => setAtivado(false), 3000)
+    }
+  }
+
+  const mostrarPedido = perm === 'default' && !fechado
+  const mostrarIphone = perm === 'indisponivel' && !fechado
+  if (!due.length && !err && !mostrarPedido && !mostrarIphone && !ativado) return null
 
   return (
     <div className="toasts" role="status" aria-live="polite">
       {err && <div className="toast-card"><span className="grow">{err}</span></div>}
-      {canOsNotify && (
+      {mostrarPedido && (
         <div className="toast-card">
-          <span className="grow">Ative os avisos no aparelho para receber alertas mesmo fora da tela.</span>
-          <button onClick={() => Notification.requestPermission()}>Ativar</button>
+          <span className="grow">Ative os avisos para receber alertas mesmo fora da tela.</span>
+          <button onClick={ativarAvisos}>Ativar</button>
+          <button className="toast-x" aria-label="Fechar aviso" onClick={lembrarEscolha}>×</button>
+        </div>
+      )}
+      {mostrarIphone && (
+        <div className="toast-card">
+          <span className="grow">Para receber avisos no iPhone, adicione o Dental Connect à Tela de Início.</span>
+          <button className="toast-x" aria-label="Fechar aviso" onClick={lembrarEscolha}>×</button>
+        </div>
+      )}
+      {ativado && (
+        <div className="toast-card toast-ok">
+          <span className="grow">Avisos ativados neste aparelho.</span>
         </div>
       )}
       {due.map(r => (
