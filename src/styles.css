@@ -1020,3 +1020,18 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
 .pol-aviso{background:#f59e0b22;color:#f7c05a!important;border:1px solid #f59e0b55;border-radius:12px;padding:10px 12px;font-weight:700}
 .pol-volta{margin-top:22px!important}
 .pol-volta a{color:#e8c98f}
+
+/* ===== Rodapé discreto do sistema (substitui qualquer marca de fundo) ===== */
+body::after{content:"Sistema Dental Connect";position:fixed;right:10px;bottom:4px;font-size:10px;letter-spacing:.04em;color:var(--mute);opacity:.45;pointer-events:none;z-index:0}
+
+/* ===== Foto do paciente ===== */
+.av-foto{overflow:hidden;padding:0}
+.av-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto-card{position:relative;display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px}
+.foto-av{width:72px;height:72px;border-radius:50%;overflow:hidden;flex:0 0 72px;display:grid;place-items:center;background:linear-gradient(160deg,#2563eb,#1d4ed8);color:#fff;font-weight:800;font-size:22px}
+.foto-av img{width:100%;height:100%;object-fit:cover}
+.foto-info{display:grid;gap:4px;min-width:0}
+.foto-info b{font-size:14px}
+.foto-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.foto-consent{position:absolute;left:10px;right:10px;top:10px;z-index:5;background:var(--card);border:1px solid #c5a36b88;border-radius:16px;padding:14px;box-shadow:0 20px 40px -20px #000c;display:grid;gap:8px}
+.foto-check{display:flex;gap:8px;align-items:center;font-size:13px}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import FotoPaciente from './FotoPaciente.jsx'
 import { supabase } from '../supabase'
 import { Card, EmptyState, Modal } from './ui.jsx'
 import Odontograma from './Odontograma.jsx'
@@ -41,6 +42,7 @@ export default function Ficha({ patient, role, userId, onBack }) {
         </div>
       </header>
 
+      <FotoPaciente patient={patient} role={role} />
       <div className="chips" role="tablist" aria-label="Seções da ficha">
         {tabs.map(([k, l]) => (
           <button key={k} role="tab" className="chip" aria-selected={tab === k} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>

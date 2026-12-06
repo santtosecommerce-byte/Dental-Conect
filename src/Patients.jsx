@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Avatar } from './components/FotoPaciente.jsx'
 import { supabase } from './supabase'
 import Ficha from './components/Ficha.jsx'
 
@@ -141,7 +142,7 @@ export default function Patients({ role, userId }) {
             <p className="muted">{q ? 'Confira a grafia ou tente outro termo.' : 'Cadastre o primeiro paciente para começar o histórico.'}</p></div>
         ) : rows.map(r => (
           <button key={r.id} className="li" onClick={() => openDetail(r)}>
-            <span className="who"><span className="av">{ini(r.full_name)}</span>
+            <span className="who"><Avatar patient={r} />
               <span>{r.full_name}<small>{fmtCpf(r.cpf) || 'CPF não informado'}{r.professionals?.name ? ' · ' + r.professionals.name : ''}</small></span></span>
             <span className={'pill' + (r.status === 'ativo' ? ' ok' : '')}>{r.status}</span>
           </button>
