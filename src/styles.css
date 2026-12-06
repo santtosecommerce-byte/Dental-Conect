@@ -1035,3 +1035,15 @@ body::after{content:"Sistema Dental Connect";position:fixed;right:10px;bottom:4p
 .foto-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .foto-consent{position:absolute;left:10px;right:10px;top:10px;z-index:5;background:var(--card);border:1px solid #c5a36b88;border-radius:16px;padding:14px;box-shadow:0 20px 40px -20px #000c;display:grid;gap:8px}
 .foto-check{display:flex;gap:8px;align-items:center;font-size:13px}
+
+/* ===== Correções de janelas e caixas de seleção ===== */
+/* Caixas de seleção: tamanho próprio, sem o estilo dos campos de texto */
+input[type="checkbox"]{width:20px;height:20px;min-height:0;padding:0;margin:0;flex:0 0 20px;border-radius:6px;accent-color:#2563eb;background:transparent;border:1.5px solid #5f7d8b;cursor:pointer}
+input[type="checkbox"]:checked{background:#2563eb;border-color:#2563eb}
+.check{display:flex;align-items:center;justify-content:flex-start;gap:12px;text-align:left;font-weight:500;font-size:14px;margin-bottom:12px;cursor:pointer}
+.check span,.check{min-width:0}
+/* Janela: rolagem própria e botões com hierarquia */
+.sheet{overflow-y:auto;max-height:92dvh;max-height:92vh}
+.sheet-foot .btn-ghost,.sheet-foot button:not(.btn):not(.btn-gold){background:transparent;border:1px solid #5f7d8b;color:var(--ink)}
+/* Botão flutuante some quando há janela aberta */
+body.lock .ag-fab{display:none}

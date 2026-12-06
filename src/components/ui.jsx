@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
+import { createPortal } from 'react-dom'
 
 export const Icon = ({ d, size = 20 }) => (
   <svg className="icon" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
@@ -59,7 +60,7 @@ export function Modal({ title, onClose, children, footer }) {
     }
   }, [onClose])
 
-  return (
+  return createPortal(
     <div className="overlay" onMouseDown={e => e.target === e.currentTarget && onClose()}>
       <section ref={panel} className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="sheet-grip" aria-hidden="true" />
@@ -67,7 +68,8 @@ export function Modal({ title, onClose, children, footer }) {
         <div className="sheet-body">{children}</div>
         {footer && <footer className="sheet-foot">{footer}</footer>}
       </section>
-    </div>
+    </div>,
+    document.body
   )
 }
 

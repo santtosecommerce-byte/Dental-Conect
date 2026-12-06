@@ -1,19 +1,9 @@
-FOTO DO PACIENTE (COM AUTORIZACAO DE IMAGEM)
+CORRECOES: JANELAS E CAIXAS DE SELECAO
 
-PASSO 1: BANCO (SQL Editor, rodar UMA vez)
-   supabase/migrations/20261201000000_foto_paciente.sql
-
-PASSO 2: SITE (GitHub, mesmos caminhos)
-   src/components/FotoPaciente.jsx (novo)
-   src/components/Ficha.jsx
-   src/Patients.jsx
+Substitua no GitHub (mesmos caminhos):
+   src/components/ui.jsx
    src/styles.css
 
-PASSO 3: Netlify > Trigger deploy > Deploy project without cache.
+Netlify: Trigger deploy > Deploy project without cache.
 
-REGRAS
-- A foto so e gravada depois da autorizacao de imagem do paciente (registrada em consents).
-- A foto so aparece na lista e na ficha se a autorizacao estiver vigente.
-- Foto redimensionada no aparelho (600 px, JPEG) e limite de 5 MB.
-- Armazenamento privado: nenhum link publico. Links expiram em 1 hora.
-- Recepcao e admin trocam/removem; dentista visualiza.
+Corrige: janela de agendamento cortada e sem fundo; botao + aparecendo sobre a janela; quadradinhos pretos dos consentimentos; texto dos consentimentos desalinhado; botao Cancelar com destaque igual ao Salvar.
