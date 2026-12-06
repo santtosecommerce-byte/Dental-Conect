@@ -1,8 +1,12 @@
-INSTALACAO: ICONES APPLE (iPhone) E ROBO (Android)
+FINANCEIRO COMPLETO (versao 1)
+
+Banco: nenhuma migracao nova (usa payments).
 
 Substitua no GitHub (mesmos caminhos):
-   src/components/InstalarApp.jsx
+   src/components/Financeiro.jsx (novo)
    src/App.jsx
    src/styles.css
 
 Netlify: Trigger deploy > Deploy project without cache.
+
+O que tem: mes com setas; recebido, cobrado, a receber, em atraso; grafico 6 meses; formas de pagamento; lista a receber com registro de recebimento; exportar CSV do mes.

@@ -947,3 +947,21 @@ input,select,textarea{transition:border-color .2s,box-shadow .2s}
 .wa-actions .btn-ghost{flex:1 1 140px}
 .wa-actions .btn:disabled,.wa-actions .btn-ghost:disabled{opacity:.45;cursor:not-allowed}
 .wa-rodape{text-align:center;margin-top:12px}
+
+/* ===== Financeiro ===== */
+.fin-mes{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 14px}
+.fin-mes-t{text-transform:capitalize;min-width:170px;text-align:center}
+.fin-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.fin-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+@media (min-width:900px){.fin-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.fin-grid{grid-template-columns:1fr 1fr}}
+.fin-row{padding:12px 0;border-bottom:1px solid var(--line)}
+.fin-row:last-child{border-bottom:0}
+.fin-row-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}
+.fin-row-top small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.fin-valor{text-align:right}
+.fin-valor b{font-variant-numeric:tabular-nums}
+.fin-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;align-items:end}
+.fin-form label{display:grid;gap:4px;font-size:12px;font-weight:700}
+.fin-acoes{grid-column:1/-1;display:flex;gap:8px}
+.fin-acoes .btn,.fin-acoes .btn-ghost{flex:1}
+@media (max-width:520px){.fin-form{grid-template-columns:1fr}}

@@ -12,6 +12,7 @@ import InstalarApp from './components/InstalarApp.jsx'
 import GlobalSearch from './components/GlobalSearch.jsx'
 import Marketing from './components/Marketing.jsx'
 import WhatsApp from './components/WhatsApp.jsx'
+import Financeiro from './components/Financeiro.jsx'
 import './styles.css'
 
 const routeFromHash = () => {
@@ -114,9 +115,9 @@ function Shell({ route, demo, role, userId, name, onSignOut, onNewPatient, newPa
         {route === 'whatsapp' && (demo
           ? <EmptyState title="WhatsApp" text="Conecte o banco de dados para usar a aba." />
           : <WhatsApp role={role} />)}
-        {route === 'financeiro' && (
-          <EmptyState title="Em breve" text="Este módulo entra na próxima etapa de desenvolvimento." />
-        )}
+        {route === 'financeiro' && (demo
+          ? <EmptyState title="Financeiro" text="Conecte o banco de dados para ver o financeiro." />
+          : <Financeiro role={role} />)}
         {onSignOut && <button className="link signout" onClick={onSignOut}>Sair</button>}
       </main>
       {userId && <DueReminders userId={userId} />}

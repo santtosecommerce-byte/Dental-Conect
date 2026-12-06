@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase, configured } from './supabase'
 import { loadDay } from './agenda.js'
 import Analytics from './components/Analytics.jsx'
+import Aniversariantes from './components/Aniversariantes.jsx'
 import { Card, CardTitle, Kpi, Pill, EmptyState, BarChart, LineChart, Icon, Skeleton } from './components/ui.jsx'
 import { Header, PATHS } from './components/Shell.jsx'
 
@@ -170,6 +171,7 @@ export default function Dashboard({ demo, name, onNewPatient, onNewAppointment, 
             <button onClick={onNewPatient}><Icon d={PATHS.pacientes} />Cadastrar paciente</button>
             <button onClick={onNewAppointment}><Icon d={PATHS.agenda} />Agendar consulta</button>
             <button onClick={() => onNavigate('marketing')}><Icon d={PATHS.marketing} />Marketing</button>
+            <Aniversariantes />
           </div>
         </Card>
       </div>
