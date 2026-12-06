@@ -1,9 +1,8 @@
-CORRECOES: JANELAS E CAIXAS DE SELECAO
+CONSENTIMENTOS PREMIUM (interruptores e botoes)
 
-Substitua no GitHub (mesmos caminhos):
-   src/components/ui.jsx
-   src/styles.css
+Substitua no GitHub:
+   src/Patients.jsx
 
 Netlify: Trigger deploy > Deploy project without cache.
 
-Corrige: janela de agendamento cortada e sem fundo; botao + aparecendo sobre a janela; quadradinhos pretos dos consentimentos; texto dos consentimentos desalinhado; botao Cancelar com destaque igual ao Salvar.
+Este arquivo usa estilos embutidos, para nao depender do cache de CSS.

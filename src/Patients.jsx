@@ -197,13 +197,21 @@ export default function Patients({ role, userId }) {
             </div>
             <label>Observações<textarea rows="3" value={form.notes} onChange={set('notes')} /></label>
             <h3>Consentimentos</h3>
+            <p style={{ color: "#7e9dab", fontSize: 12, margin: "0 0 4px" }}>Autorize apenas o que o paciente confirmou. Cada item vale separadamente.</p>
             {Object.entries(KINDS).map(([k, label]) => (
-              <label key={k} className="check"><input type="checkbox" checked={Boolean(cons[k])} onChange={e => setCons(c => ({ ...c, [k]: e.target.checked }))} />{label}</label>
+              <div key={k} role="group" aria-label={label} onClick={() => setCons(c => ({ ...c, [k]: !c[k] }))} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: '14px 0', borderTop: '1px solid #1d3b4a', cursor: 'pointer' }}>
+                <span style={{ fontSize: 14, lineHeight: 1.45, color: '#e6f0f4', textAlign: 'left', flex: 1 }}>{label}</span>
+                <span role="switch" aria-checked={Boolean(cons[k])} tabIndex={0}
+                  onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setCons(c => ({ ...c, [k]: !c[k] })) } }}
+                  style={{ position: 'relative', width: 46, height: 26, borderRadius: 999, flex: '0 0 46px', background: cons[k] ? '#2563eb' : '#243b48', transition: 'background .2s', outline: 'none' }}>
+                  <span style={{ position: 'absolute', top: 3, left: cons[k] ? 23 : 3, width: 20, height: 20, borderRadius: '50%', background: '#fff', transition: 'left .2s', boxShadow: '0 2px 6px #0006' }} />
+                </span>
+              </div>
             ))}
             {formErr && <p className="err" role="alert">{formErr}</p>}
             <div className="actions">
               <button className="btn" disabled={saving}>{saving ? 'Salvando…' : 'Salvar'}</button>
-              <button type="button" className="btn ghost" onClick={() => setForm(null)}>Cancelar</button>
+              <button type="button" onClick={() => setForm(null)} style={{ background: "transparent", border: "1px solid #5f7d8b", color: "#e6f0f4", borderRadius: 14, padding: "11px 18px", fontWeight: 700, cursor: "pointer" }}>Cancelar</button>
             </div>
           </form>
         </div>
