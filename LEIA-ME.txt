@@ -1,8 +1,8 @@
-CONSENTIMENTOS PREMIUM (interruptores e botoes)
+JANELAS NO CELULAR (CORRECAO DEFINITIVA)
 
 Substitua no GitHub:
-   src/Patients.jsx
+   src/styles.css
 
 Netlify: Trigger deploy > Deploy project without cache.
 
-Este arquivo usa estilos embutidos, para nao depender do cache de CSS.
+Se a janela ainda aparecer cortada, confira no Netlify se o deploy mais recente esta Published e abra o site com a pagina atualizada (puxe para baixo ou feche e reabra a aba).
