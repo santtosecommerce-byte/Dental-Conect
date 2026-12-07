@@ -47,6 +47,18 @@ export function EmptyState({ title, text }) {
 export function Modal({ title, onClose, children, footer }) {
   const panel = useRef(null)
   const titleId = useId()
+  const overlayRef = useRef(null)
+  // Só a área de rolagem da janela pode rolar. Qualquer outro toque é bloqueado, para não mover a página de trás.
+  useEffect(() => {
+    const el = overlayRef.current
+    if (!el) return
+    const bloquear = e => {
+      const dentroDaJanela = e.target.closest && e.target.closest('.sheet-body')
+      if (!dentroDaJanela) e.preventDefault()
+    }
+    el.addEventListener('touchmove', bloquear, { passive: false })
+    return () => el.removeEventListener('touchmove', bloquear)
+  }, [])
   // Trava a página de trás enquanto a janela está aberta (a rolagem fica só dentro da janela)
   useEffect(() => {
     const y = window.scrollY
@@ -74,7 +86,7 @@ export function Modal({ title, onClose, children, footer }) {
   }, [onClose])
 
   return createPortal(
-    <div className="overlay" onMouseDown={e => e.target === e.currentTarget && onClose()}>
+    <div ref={overlayRef} className="overlay" onMouseDown={e => e.target === e.currentTarget && onClose()}>
       <section ref={panel} className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="sheet-grip" aria-hidden="true" />
         <h2 id={titleId}>{title}</h2>

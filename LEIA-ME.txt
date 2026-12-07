@@ -1,6 +1,9 @@
-ROLAGEM DO FORMULARIO NO CELULAR
+ROLAGEM DEFINITIVA DAS JANELAS (so o miolo da janela rola)
 
-Substitua no GitHub:
+Substitua no GitHub (mesmos caminhos):
+   src/components/ui.jsx
    src/styles.css
 
 Netlify: Trigger deploy > Deploy project without cache.
+
+Depois, confirme em Deploys que o item mais recente esta Published e reabra o site no celular.

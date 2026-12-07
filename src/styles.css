@@ -1069,3 +1069,9 @@ body.lock .ag-fab{display:none}
   .overlay{touch-action:auto !important}
   .sheet-body{flex:1 1 auto !important;min-height:0 !important;overflow-y:auto !important;touch-action:pan-y !important;-webkit-overflow-scrolling:touch !important;overscroll-behavior:contain !important;padding-bottom:28px !important}
 }
+
+/* ===== Janela no celular: altura fixa, só o miolo rola ===== */
+@media (max-width:899px){
+  .overlay .sheet{height:88dvh !important;height:88vh !important;max-height:88dvh !important;max-height:88vh !important}
+  .overlay .sheet-body{overscroll-behavior:contain !important;touch-action:pan-y !important}
+}
