@@ -1,6 +1,7 @@
 import Logo from './Logo.jsx'
 import { Icon } from './ui.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
+import SomToggle from './SomToggle.jsx'
 import Notificacoes from './Notificacoes.jsx'
 
 export const PATHS = {
@@ -64,6 +65,7 @@ export function Header({ name, date, greeting, onBell, badge, children }) {
       </div>
       <div className="head-actions">
         <ThemeToggle className="theme-head" />
+        <SomToggle />
         {!badge && <Notificacoes />}
         {children}
       </div>

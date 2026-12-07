@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { tocarConfirmacao } from '../sound.js'
 import { supabase } from '../supabase'
 import { EmptyState } from './ui.jsx'
 import { AreaChart, HBars } from './Charts.jsx'
@@ -80,6 +81,7 @@ export default function Financeiro({ role }) {
     setBusy(false)
     if (error) return setErr('Não foi possível registrar: ' + error.message)
     setPagando(null); setValor('')
+    tocarConfirmacao()
     setMsg(`Recebimento de ${money(v)} registrado para ${r.patients?.full_name || 'paciente'}.`)
     setTimeout(() => setMsg(''), 3500)
     carregar()
