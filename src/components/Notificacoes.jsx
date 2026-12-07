@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabase'
+import { Modal } from './ui.jsx'
 
 // Cores com significado fixo: vermelho = urgente, dourado = atenção, azul = informativo.
 const ORDEM = { red: 0, gold: 1, blue: 2 }
@@ -52,13 +53,6 @@ export default function Notificacoes() {
     return () => clearInterval(t)
   }, [])
 
-  useEffect(() => {
-    if (!aberto) return
-    const fechar = e => { if (ref.current && !ref.current.contains(e.target)) setAberto(false) }
-    document.addEventListener('mousedown', fechar)
-    return () => document.removeEventListener('mousedown', fechar)
-  }, [aberto])
-
   const total = itens.length
   const corBadge = itens[0]?.cor || 'blue'
 
@@ -71,7 +65,7 @@ export default function Notificacoes() {
         {total > 0 && <span className={`nbadge nb-${corBadge}`}>{total}</span>}
       </button>
       {aberto && (
-        <div className="bell-pop" role="dialog" aria-label="Notificações">
+        <Modal title="Notificações" onClose={() => setAberto(false)}>
           <div className="bell-legenda">
             <span><i className="dot-red" />Urgente</span><span><i className="dot-gold" />Atenção</span><span><i className="dot-blue" />Informativo</span>
           </div>
@@ -80,7 +74,7 @@ export default function Notificacoes() {
               <b>{n.titulo}</b><small>{n.texto}</small>
             </div>
           ))}
-        </div>
+        </Modal>
       )}
     </div>
   )

@@ -1117,3 +1117,12 @@ input:focus,textarea:focus,select:focus{scroll-margin-bottom:170px}
   .page-head .head-actions{width:100%;justify-content:space-between;flex-wrap:nowrap}
   .page-head .head-actions .btn-gold{flex:1 1 auto;justify-content:center}
 }
+
+/* ===== Notificações: a janela fica na tela, igual às outras ===== */
+.bell-legenda{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:var(--mute);margin:0 0 12px}
+.bell-legenda span{display:flex;align-items:center;gap:6px}
+.bell-item{border-left:3px solid;border-radius:12px;padding:10px 12px;margin-top:10px;background:#ffffff08}
+.bell-item b{display:block;font-size:14px}
+.bell-item small{color:var(--mute);font-size:12px}
+.bi-red{border-color:#dc2626}.bi-gold{border-color:#c5a36b}.bi-blue{border-color:#2563eb}
+.bell-vazio{margin:6px 0 0}

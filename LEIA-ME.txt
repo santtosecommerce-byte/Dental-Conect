@@ -1,10 +1,7 @@
-TOPO DO PAINEL: UMA CAMPAINHA, BUSCA LARGA, ACOES ALINHADAS
+SINO DE NOTIFICACOES: JANELA NA TELA
 
 Substitua no GitHub (mesmos caminhos):
-   src/App.jsx
-   src/components/Shell.jsx
+   src/components/Notificacoes.jsx
    src/styles.css
 
 Netlify: Trigger deploy > Deploy project without cache.
-
-Se alguma tela do painel nao usa Shell.jsx (ex.: outra copia do cabecalho), me avise.
