@@ -1131,3 +1131,6 @@ input:focus,textarea:focus,select:focus{scroll-margin-bottom:170px}
 
 /* ===== Sinal sonoro: interruptor no cabeçalho ===== */
 .som-toggle[aria-pressed="true"]{border-color:#c5a36b;color:#e8c98f}
+
+/* ===== Lista de pacientes: paginação sem limite ===== */
+.pag-rodape{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 4px;flex-wrap:wrap}

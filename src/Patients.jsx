@@ -33,6 +33,8 @@ function cpfOk(c) {
 export default function Patients({ role, userId }) {
   const canWrite = role === 'admin' || role === 'recepcionista'
   const [rows, setRows] = useState([]), [profs, setProfs] = useState([])
+  const [total, setTotal] = useState(0), [pagina, setPagina] = useState(0), [carregandoMais, setCarregandoMais] = useState(false)
+  const POR_PAGINA = 50
   const [q, setQ] = useState(''), [status, setStatus] = useState('ativo')
   const [loading, setLoading] = useState(true), [msg, setMsg] = useState(null)
   const [form, setForm] = useState(null), [cons, setCons] = useState({}), [orig, setOrig] = useState({})
@@ -45,17 +47,32 @@ export default function Patients({ role, userId }) {
     return () => removeEventListener('open-patient', onOpen)
   }, [])
 
-  const load = useCallback(async () => {
-    setLoading(true)
-    let query = supabase.from('patients').select('*, professionals(name)').order('full_name').limit(200)
+  // Lista paginada: sem limite de quantidade. Busca e filtro são feitos no banco, em toda a base.
+  const buscar = useCallback(async (pag) => {
+    let query = supabase.from('patients').select('*, professionals(name)', { count: 'exact' }).order('full_name')
     if (status !== 'todos') query = query.eq('status', status)
     const t = q.trim().replace(/[%,()]/g, '')
     if (t) query = query.or(`full_name.ilike.%${t}%,cpf.ilike.%${digits(t) || t}%`)
-    const { data, error } = await query
-    if (error) setMsg({ err: true, text: 'Não foi possível carregar os pacientes: ' + error.message })
-    else { setRows(data); setMsg(null) }
-    setLoading(false)
+    const de = pag * POR_PAGINA, ate = de + POR_PAGINA - 1
+    return query.range(de, ate)
   }, [q, status])
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    const { data, error, count } = await buscar(0)
+    if (error) setMsg({ err: true, text: 'Não foi possível carregar os pacientes: ' + error.message })
+    else { setRows(data); setTotal(count || 0); setPagina(0); setMsg(null) }
+    setLoading(false)
+  }, [buscar])
+
+  async function carregarMais() {
+    setCarregandoMais(true)
+    const prox = pagina + 1
+    const { data, error } = await buscar(prox)
+    if (error) setMsg({ err: true, text: 'Não foi possível carregar mais pacientes: ' + error.message })
+    else { setRows(r => [...r, ...data]); setPagina(prox) }
+    setCarregandoMais(false)
+  }
 
   useEffect(() => { const id = setTimeout(load, 250); return () => clearTimeout(id) }, [load])
   useEffect(() => {
@@ -148,6 +165,16 @@ export default function Patients({ role, userId }) {
             <span className={'pill' + (r.status === 'ativo' ? ' ok' : '')}>{r.status}</span>
           </button>
         ))}
+        {!loading && rows.length > 0 && (
+          <div className="pag-rodape">
+            <small className="muted">Mostrando {rows.length} de {total} paciente{total === 1 ? '' : 's'}</small>
+            {rows.length < total && (
+              <button className="btn-ghost sm" onClick={carregarMais} disabled={carregandoMais}>
+                {carregandoMais ? 'Carregando…' : 'Carregar mais'}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {detail && (

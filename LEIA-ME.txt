@@ -1,18 +1,12 @@
-AGENDA: AGENDAR SEM FICHA DE PACIENTE (CAPTACAO) + TELEFONE + FOCO DO FORMULARIO
+PACIENTES ILIMITADOS (SEM LIMITE DE QUANTIDADE)
 
-PASSO 1: BANCO (SQL Editor, rodar NA ORDEM, uma vez cada)
-   1) supabase/migrations/20261203000000_agendamento_sem_cadastro.sql
-   2) supabase/migrations/20261204000000_contato_avulso.sql
-   Se der "already exists" em alguma linha, a parte ja existe: pode seguir.
+PASSO 1 (SQL Editor, uma vez):
+   supabase/migrations/20261205000000_pacientes_escala.sql
 
-PASSO 2: SITE (GitHub, mesmos caminhos)
-   src/components/ui.jsx
-   src/components/Consultas.jsx
-   src/agenda.js
+PASSO 2 (GitHub, mesmos caminhos):
+   src/Patients.jsx
+   src/styles.css
 
 PASSO 3: Netlify > Trigger deploy > Deploy project without cache.
 
-COMO USAR
-- Novo agendamento > "sem cadastro? agendar pelo nome": informe nome e WhatsApp (o nome e obrigatorio).
-- Depois, ao abrir o agendamento, "vincular a um cadastro" liga a consulta a ficha do paciente.
-- Foco do cursor nos formularios: corrigido.
+O que mudou: a lista deixou de mostrar no maximo 200 pacientes. Agora carrega 50 por vez, mostra o total e tem Carregar mais. Busca e filtro usam toda a base.
