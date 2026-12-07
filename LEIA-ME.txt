@@ -1,12 +1,6 @@
-PACIENTES ILIMITADOS (SEM LIMITE DE QUANTIDADE)
+BOTOES DO CABECALHO NO MESMO PADRAO (tema, som, sino e Agendar)
 
-PASSO 1 (SQL Editor, uma vez):
-   supabase/migrations/20261205000000_pacientes_escala.sql
-
-PASSO 2 (GitHub, mesmos caminhos):
-   src/Patients.jsx
+Substitua no GitHub:
    src/styles.css
 
-PASSO 3: Netlify > Trigger deploy > Deploy project without cache.
-
-O que mudou: a lista deixou de mostrar no maximo 200 pacientes. Agora carrega 50 por vez, mostra o total e tem Carregar mais. Busca e filtro usam toda a base.
+Netlify: Trigger deploy > Deploy project without cache.
