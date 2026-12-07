@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Avatar } from './FotoPaciente.jsx'
 import { supabase } from '../supabase'
 
 const fmtCpf = c => { const d = (c || '').replace(/\D/g, ''); return d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : c || '' }
@@ -62,7 +63,7 @@ export default function GlobalSearch() {
           {!busy && !err && results.length === 0 && <div className="gsearch-empty">Nenhum paciente encontrado.</div>}
           {results.map(p => (
             <button key={p.id} type="button" className="gsearch-item" role="option" onMouseDown={e => e.preventDefault()} onClick={() => pick(p)}>
-              <span className="av s">{p.full_name.split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase()}</span>
+              <Avatar patient={p} className="av s" />
               <span className="grow">
                 <strong>{p.full_name}</strong>
                 <small>{[fmtCpf(p.cpf), p.whatsapp || p.phone].filter(Boolean).join(' · ') || 'Sem CPF nem telefone'}</small>

@@ -31,7 +31,7 @@ function reduzir(file) {
 }
 
 // Avatar pequeno para listas (foto se houver autorização, senão iniciais)
-export function Avatar({ patient }) {
+export function Avatar({ patient, className = 'av' }) {
   const [url, setUrl] = useState(null)
   useEffect(() => {
     let vivo = true
@@ -43,7 +43,7 @@ export function Avatar({ patient }) {
     })
     return () => { vivo = false }
   }, [patient.id, patient.foto_path])
-  return <span className="av av-foto">{url ? <img src={url} alt="" /> : ini(patient.full_name)}</span>
+  return <span className={`${className} av-foto`}>{url ? <img src={url} alt="" /> : ini(patient.full_name)}</span>
 }
 
 // Foto grande na ficha, com troca e remoção (admin e recepção)

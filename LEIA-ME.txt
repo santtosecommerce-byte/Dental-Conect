@@ -1,7 +1,13 @@
-SINO DE NOTIFICACOES: JANELA NA TELA
+BUSCA COM FOTO DO PACIENTE
 
-Substitua no GitHub (mesmos caminhos):
-   src/components/Notificacoes.jsx
+PASSO 1 (SQL Editor, uma vez):
+   supabase/migrations/20261202000000_busca_foto.sql
+
+PASSO 2 (GitHub, mesmos caminhos):
+   src/components/GlobalSearch.jsx
+   src/components/FotoPaciente.jsx
    src/styles.css
 
-Netlify: Trigger deploy > Deploy project without cache.
+PASSO 3: Netlify > Trigger deploy > Deploy project without cache.
+
+A foto aparece na busca somente com autorizacao de imagem vigente.
