@@ -1162,3 +1162,18 @@ input:focus,textarea:focus,select:focus{scroll-margin-bottom:170px}
 .an-resumo small{display:block;color:#7e9dab;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .an-resumo b{display:block;font-size:15px;color:#fff;font-variant-numeric:tabular-nums;margin-top:3px}
 @media (max-width:640px){.an-resumo{grid-template-columns:1fr}.an-rotulo{min-width:0}}
+
+/* ===== Padrão único dos botões do cabeçalho: quadrados, cantos arredondados, mesmo tamanho ===== */
+.page-head .head-actions > .theme-toggle,
+.page-head .head-actions > .icon-btn,
+.page-head .head-actions > .bell-wrap > .bell,
+.page-head .head-actions > .som-toggle,
+.page-head .head-actions > .btn-gold{
+  width:44px;height:44px;min-width:44px;padding:0;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;box-sizing:border-box;margin:0
+}
+.page-head .head-actions > .btn-gold{width:auto;min-width:0;padding:0 18px;background:linear-gradient(180deg,#e8c98f,#c5a36b);color:#221a09;border-color:transparent;display:inline-flex;align-items:center;gap:8px;font-weight:800}
+.page-head .head-actions > .theme-toggle span,
+.page-head .head-actions > .theme-toggle small{display:none !important}
+.page-head .head-actions > .som-toggle[aria-pressed="true"]{border-color:#c5a36b;color:#e8c98f}
+.page-head .head-actions > .bell-wrap{display:inline-flex}
+.page-head .head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}

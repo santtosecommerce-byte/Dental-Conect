@@ -1,10 +1,6 @@
-GRAFICO COM CONTROLE COMPLETO (DIA, MES, ANO)
+BOTOES DO CABECALHO NO MESMO PADRAO (tema, som, sino e Agendar)
 
-Substitua no GitHub (mesmos caminhos):
-   src/components/Analytics.jsx
-   src/components/Charts.jsx
+Substitua no GitHub:
    src/styles.css
 
 Netlify: Trigger deploy > Deploy project without cache.
-
-Nao precisa de SQL.
