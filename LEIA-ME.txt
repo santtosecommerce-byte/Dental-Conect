@@ -1,13 +1,18 @@
-BUSCA COM FOTO DO PACIENTE
+AGENDA: AGENDAR SEM FICHA DE PACIENTE (CAPTACAO) + TELEFONE + FOCO DO FORMULARIO
 
-PASSO 1 (SQL Editor, uma vez):
-   supabase/migrations/20261202000000_busca_foto.sql
+PASSO 1: BANCO (SQL Editor, rodar NA ORDEM, uma vez cada)
+   1) supabase/migrations/20261203000000_agendamento_sem_cadastro.sql
+   2) supabase/migrations/20261204000000_contato_avulso.sql
+   Se der "already exists" em alguma linha, a parte ja existe: pode seguir.
 
-PASSO 2 (GitHub, mesmos caminhos):
-   src/components/GlobalSearch.jsx
-   src/components/FotoPaciente.jsx
-   src/styles.css
+PASSO 2: SITE (GitHub, mesmos caminhos)
+   src/components/ui.jsx
+   src/components/Consultas.jsx
+   src/agenda.js
 
 PASSO 3: Netlify > Trigger deploy > Deploy project without cache.
 
-A foto aparece na busca somente com autorizacao de imagem vigente.
+COMO USAR
+- Novo agendamento > "sem cadastro? agendar pelo nome": informe nome e WhatsApp (o nome e obrigatorio).
+- Depois, ao abrir o agendamento, "vincular a um cadastro" liga a consulta a ficha do paciente.
+- Foco do cursor nos formularios: corrigido.

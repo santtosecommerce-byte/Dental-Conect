@@ -73,17 +73,16 @@ export function Modal({ title, onClose, children, footer }) {
     }
   }, [])
 
+  // Foco: só ao abrir a janela (não a cada digitação, que redesenha o formulário)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
   useEffect(() => {
-    document.body.classList.add('lock')
     const first = panel.current?.querySelector('input, select, textarea, button')
     first?.focus()
-    const onKey = e => e.key === 'Escape' && onClose()
+    const onKey = e => e.key === 'Escape' && onCloseRef.current()
     window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.classList.remove('lock')
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [onClose])
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   return createPortal(
     <div ref={overlayRef} className="overlay" onMouseDown={e => e.target === e.currentTarget && onClose()}>

@@ -17,7 +17,7 @@ export function startOfDay(d) {
 export async function loadRange(from, to) {
   const s = from, e = to
   const [ap, ev] = await Promise.all([
-    supabase.from('appointments').select('id, starts_at, ends_at, status, notes, categoria, patient_id, professional_id, procedure_id, patients(full_name), procedures(name)')
+    supabase.from('appointments').select('id, starts_at, ends_at, status, notes, categoria, nome_avulso, patient_id, professional_id, procedure_id, patients(full_name), procedures(name)')
       .gte('starts_at', s.toISOString()).lt('starts_at', e.toISOString()).order('starts_at'),
     supabase.from('agenda_events').select('id, kind, title, description, starts_at, ends_at, owner_id')
       .eq('cancelled', false).gte('starts_at', s.toISOString()).lt('starts_at', e.toISOString()).order('starts_at'),
@@ -26,7 +26,7 @@ export async function loadRange(from, to) {
   if (ev.error) throw new Error('Compromissos: ' + ev.error.message)
   return [
     ...ap.data.map(a => ({ key: 'a' + a.id, id: a.id, type: 'consulta', at: a.starts_at, end: a.ends_at,
-      title: a.patients?.full_name || '—', sub: [a.procedures?.name, a.notes].filter(Boolean).join(' · '), status: a.status, raw: a })),
+      title: a.patients?.full_name || a.nome_avulso || '—', sub: [a.procedures?.name, a.notes].filter(Boolean).join(' · '), status: a.status, raw: a })),
     ...ev.data.map(x => ({ key: 'e' + x.id, id: x.id, type: x.kind, at: x.starts_at, end: x.ends_at,
       title: x.title, sub: x.description || '', owner: x.owner_id })),
   ].sort((a, b) => new Date(a.at) - new Date(b.at))

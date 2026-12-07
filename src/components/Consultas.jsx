@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { tocarConfirmacao } from '../sound.js'
 import { supabase } from '../supabase'
 import { Modal } from './ui.jsx'
 
@@ -15,7 +16,10 @@ export const statusLabel = s => STATUS_LABEL[s] || s
 export default function AppointmentForm({ appt, day, userId, onClose, onSaved }) {
   const isEdit = Boolean(appt)
   const raw = appt?.raw
-  const [patient, setPatient] = useState(isEdit ? { id: raw.patient_id, full_name: appt.title } : null)
+  const [patient, setPatient] = useState(isEdit && raw?.patient_id ? { id: raw.patient_id, full_name: appt.title } : null)
+  const [nomeAvulso, setNomeAvulso] = useState(raw?.nome_avulso || '')
+  const [contatoAvulso, setContatoAvulso] = useState(raw?.contato_avulso || '')
+  const [semCadastro, setSemCadastro] = useState(isEdit && !raw?.patient_id && !!raw?.nome_avulso)
   const [pq, setPq] = useState('')
   const [pres, setPres] = useState([])
   const [procs, setProcs] = useState([])
@@ -67,7 +71,7 @@ export default function AppointmentForm({ appt, day, userId, onClose, onSaved })
   async function save(e, override) {
     e?.preventDefault()
     setErr('')
-    if (!isEdit && !patient) return setErr('Escolha um paciente cadastrado.')
+    if (!patient && !nomeAvulso.trim()) return setErr('Escolha um paciente cadastrado ou informe o nome da pessoa.')
     if (!proc) return setErr('Escolha o procedimento.')
     if (!prof) return setErr('Escolha o profissional.')
     const starts = new Date(start)
@@ -76,15 +80,18 @@ export default function AppointmentForm({ appt, day, userId, onClose, onSaved })
     const st = override || status
     setBusy(true)
     const payload = { starts_at: starts.toISOString(), ends_at: ends.toISOString(), procedure_id: proc,
-      professional_id: prof, notes: notes.trim() || null, status: st, categoria }
+      professional_id: prof, notes: notes.trim() || null, status: st, categoria,
+      patient_id: patient?.id ?? null, nome_avulso: patient ? null : (nomeAvulso.trim() || null),
+      contato_avulso: patient ? null : (contatoAvulso.trim() || null) }
     const res = isEdit
       ? await supabase.from('appointments').update(payload).eq('id', appt.id)
-      : await supabase.from('appointments').insert({ ...payload, patient_id: patient.id, created_by: userId })
+      : await supabase.from('appointments').insert({ ...payload, created_by: userId })
     if (res.error) {
       setBusy(false)
       const conflito = res.error.code === '23P01' || /exclusion|conflict|overlap/i.test(res.error.message || '')
       return setErr(conflito ? 'Este profissional já tem consulta nesse horário. Escolha outro horário ou outro profissional.' : 'Não foi possível salvar: ' + res.error.message)
     }
+    if (st === 'concluida') tocarConfirmacao()
     onSaved()
   }
 
@@ -95,22 +102,33 @@ export default function AppointmentForm({ appt, day, userId, onClose, onSaved })
         <button type="submit" form="appt-form" className="btn" disabled={busy}>{busy ? 'Salvando…' : isEdit ? 'Salvar alterações' : 'Agendar'}</button>
       </>}>
       <form id="appt-form" onSubmit={save}>
-        {!isEdit ? (
+        {patient ? (
           <label>Paciente *
-            {patient ? (
-              <span className="pick">{patient.full_name} <button type="button" className="link" onClick={() => { setPatient(null); setPq('') }}>trocar</button></span>
-            ) : (
-              <>
-                <input value={pq} placeholder="Digite o nome do paciente" onChange={e => setPq(e.target.value)} />
-                {pres.length > 0 && <div className="pres">{pres.map(p => (
-                  <button type="button" key={p.id} className="pres-item" onClick={() => { setPatient(p); setPres([]) }}>{p.full_name}</button>
-                ))}</div>}
-              </>
-            )}
+            <span className="pick">{patient.full_name} <button type="button" className="link" onClick={() => { setPatient(null); setPq(''); setPres([]) }}>trocar</button>
+              {isEdit && <> · <button type="button" className="link" onClick={openFicha}>abrir ficha</button></>}</span>
           </label>
+        ) : semCadastro ? (
+          <>
+          <label>Nome do paciente *
+            <input value={nomeAvulso} placeholder="Nome completo" onChange={e => setNomeAvulso(e.target.value)} />
+          </label>
+          <label>WhatsApp ou telefone (para retorno)
+            <input inputMode="tel" value={contatoAvulso} placeholder="(11) 99999-9999" onChange={e => setContatoAvulso(e.target.value)} />
+          </label>
+          </>
         ) : (
-          <p className="muted small" style={{ marginTop: 0 }}>Paciente: <b style={{ color: 'var(--ink)' }}>{appt.title}</b> · <button type="button" className="link" onClick={openFicha}>Abrir ficha</button></p>
+          <label>Paciente *
+            <input value={pq} placeholder="Digite o nome do paciente" onChange={e => setPq(e.target.value)} />
+            {pres.length > 0 && <div className="pres">{pres.map(p => (
+              <button type="button" key={p.id} className="pres-item" onClick={() => { setPatient(p); setPres([]) }}>{p.full_name}</button>
+            ))}</div>}
+          </label>
         )}
+        <p className="muted small" style={{ margin: '2px 0 10px' }}>
+          {patient ? null : semCadastro
+            ? <button type="button" className="link" onClick={() => { setSemCadastro(false); setNomeAvulso('') }}>{isEdit ? 'vincular a um cadastro' : 'usar um cadastro'}</button>
+            : <button type="button" className="link" onClick={() => setSemCadastro(true)}>sem cadastro? agendar pelo nome</button>}
+        </p>
         <label>Procedimento *<select value={proc} onChange={e => pickProc(e.target.value)}>
           <option value="">Escolha…</option>{procs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         <label>Profissional *<select value={prof} onChange={e => setProf(e.target.value)}>
