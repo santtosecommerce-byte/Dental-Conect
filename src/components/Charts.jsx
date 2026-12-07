@@ -1,5 +1,7 @@
+import { useState } from 'react'
 // Gráficos SVG sem bibliotecas externas. Visual escuro, com grade e rótulos.
-export function AreaChart({ values, labels, format = v => v, height = 220 }) {
+export function AreaChart({ values, labels, format = v => v, height = 220, tipLabels }) {
+  const [hover, setHover] = useState(null)
   const W = 640, H = height, PL = 56, PR = 16, PT = 16, PB = 30
   const max = Math.max(1, ...values) * 1.1
   const xs = values.map((_, i) => PL + (i / Math.max(1, values.length - 1)) * (W - PL - PR))
@@ -8,28 +10,51 @@ export function AreaChart({ values, labels, format = v => v, height = 220 }) {
   const area = `${line} L${xs[xs.length - 1].toFixed(1)} ${H - PB} L${xs[0].toFixed(1)} ${H - PB} Z`
   const ticks = [0, 0.25, 0.5, 0.75, 1].map(t => max * t)
   const last = values.length - 1
+  const idxDoCursor = e => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const x = ((e.clientX - r.left) / r.width) * W
+    let best = 0, dist = Infinity
+    xs.forEach((px, i) => { const d = Math.abs(px - x); if (d < dist) { dist = d; best = i } })
+    setHover(best)
+  }
+  const h = hover
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="an-svg" role="img" aria-label="Gráfico de linha">
-      <defs>
-        <linearGradient id="anArea" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3b82f6" stopOpacity=".45" />
-          <stop offset="1" stopColor="#3b82f6" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      {ticks.map((t, i) => {
-        const y = PT + (1 - t / max) * (H - PT - PB)
-        return (
-          <g key={i}>
-            <line x1={PL} x2={W - PR} y1={y} y2={y} className="an-grid" />
-            <text x={PL - 8} y={y + 4} textAnchor="end" className="an-tick">{format(t)}</text>
-          </g>
-        )
-      })}
-      <path d={area} fill="url(#anArea)" />
-      <path d={line} fill="none" stroke="#60a5fa" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-      {xs.map((x, i) => <circle key={i} cx={x} cy={ys[i]} r={i === last ? 5 : 3} className={i === last ? 'an-dot-last' : 'an-dot'} />)}
-      {labels.map((l, i) => <text key={i} x={xs[i]} y={H - 8} textAnchor="middle" className="an-tick">{l}</text>)}
-    </svg>
+    <div className="an-chart" onPointerLeave={() => setHover(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="an-svg" role="img" aria-label="Gráfico de linha"
+        onPointerMove={idxDoCursor} onPointerDown={idxDoCursor}>
+        <defs>
+          <linearGradient id="anArea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#3b82f6" stopOpacity=".45" />
+            <stop offset="1" stopColor="#3b82f6" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {ticks.map((t, i) => {
+          const y = PT + (1 - t / max) * (H - PT - PB)
+          return (
+            <g key={i}>
+              <line x1={PL} x2={W - PR} y1={y} y2={y} className="an-grid" />
+              <text x={PL - 8} y={y + 4} textAnchor="end" className="an-tick">{format(t)}</text>
+            </g>
+          )
+        })}
+        <path d={area} fill="url(#anArea)" />
+        <path d={line} fill="none" stroke="#60a5fa" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        {h != null && <line x1={xs[h]} x2={xs[h]} y1={PT} y2={H - PB} className="an-cursor" />}
+        {xs.map((x, i) => (
+          <circle key={i} cx={x} cy={ys[i]} r={h === i ? 7 : i === last ? 5 : 3}
+            className={h === i ? 'an-dot-hover' : i === last ? 'an-dot-last' : 'an-dot'} />
+        ))}
+        {labels.map((l, i) => (
+          <text key={i} x={xs[i]} y={H - 8} textAnchor="middle" className="an-tick">{l}</text>
+        ))}
+      </svg>
+      {h != null && (
+        <div className="an-tip" style={{ left: `${Math.min(88, Math.max(12, (xs[h] / W) * 100))}%`, top: `${Math.max(4, (ys[h] / H) * 100 - 6)}%` }} role="status">
+          <b>{(tipLabels && tipLabels[h]) || labels[h]}</b>
+          <span>{format(values[h])}</span>
+        </div>
+      )}
+    </div>
   )
 }
 
