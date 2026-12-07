@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Avatar } from './components/FotoPaciente.jsx'
 import { supabase } from './supabase'
 import Ficha from './components/Ficha.jsx'
+import { Modal } from './components/ui.jsx'
 
 const KINDS = {
   tratamento_dados: 'Tratamento de dados pessoais e de saúde (LGPD)',
@@ -178,9 +179,12 @@ export default function Patients({ role, userId }) {
       )}
 
       {form && (
-        <div className="overlay">
-          <form className="sheet" onSubmit={save} aria-label="Cadastro de paciente">
-            <h2>{form.id ? 'Editar paciente' : 'Novo paciente'}</h2>
+        <Modal title={form.id ? 'Editar paciente' : 'Novo paciente'} onClose={() => setForm(null)}
+          footer={<>
+            <button type="submit" form="pac-form" className="btn" disabled={saving}>{saving ? 'Salvando…' : 'Salvar'}</button>
+            <button type="button" className="btn-ghost" onClick={() => setForm(null)}>Cancelar</button>
+          </>}>
+          <form id="pac-form" onSubmit={save} aria-label="Cadastro de paciente">
             <label>Nome completo *<input value={form.full_name} onChange={set('full_name')} required /></label>
             <div className="two">
               <label>CPF<input value={form.cpf} onChange={set('cpf')} inputMode="numeric" placeholder="000.000.000-00" /></label>
@@ -209,12 +213,8 @@ export default function Patients({ role, userId }) {
               </div>
             ))}
             {formErr && <p className="err" role="alert">{formErr}</p>}
-            <div className="actions">
-              <button className="btn" disabled={saving}>{saving ? 'Salvando…' : 'Salvar'}</button>
-              <button type="button" onClick={() => setForm(null)} style={{ background: "transparent", border: "1px solid #5f7d8b", color: "#e6f0f4", borderRadius: 14, padding: "11px 18px", fontWeight: 700, cursor: "pointer" }}>Cancelar</button>
-            </div>
           </form>
-        </div>
+        </Modal>
       )}
     </>
   )

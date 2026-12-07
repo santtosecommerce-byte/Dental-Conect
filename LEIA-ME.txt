@@ -1,6 +1,10 @@
-JANELA: ESPACAMENTO LATERAL (ANDROID E iOS)
+PACIENTES: NOVO PACIENTE NA JANELA PADRAO (rolagem e rodape corretos)
 
-Substitua no GitHub:
+Substitua no GitHub (mesmos caminhos):
+   src/Patients.jsx
+   src/components/ui.jsx
    src/styles.css
 
 Netlify: Trigger deploy > Deploy project without cache.
+
+O formulario agora usa a mesma janela do sistema: a rolagem fica dentro dela, o rodape com Salvar e Cancelar fica fixo, e a pagina de tras fica travada.
