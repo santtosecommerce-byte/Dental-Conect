@@ -1,10 +1,10 @@
-PACIENTES: NOVO PACIENTE NA JANELA PADRAO (rolagem e rodape corretos)
+TOPO DO PAINEL: UMA CAMPAINHA, BUSCA LARGA, ACOES ALINHADAS
 
 Substitua no GitHub (mesmos caminhos):
-   src/Patients.jsx
-   src/components/ui.jsx
+   src/App.jsx
+   src/components/Shell.jsx
    src/styles.css
 
 Netlify: Trigger deploy > Deploy project without cache.
 
-O formulario agora usa a mesma janela do sistema: a rolagem fica dentro dela, o rodape com Salvar e Cancelar fica fixo, e a pagina de tras fica travada.
+Se alguma tela do painel nao usa Shell.jsx (ex.: outra copia do cabecalho), me avise.

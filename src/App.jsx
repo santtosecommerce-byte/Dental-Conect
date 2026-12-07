@@ -13,7 +13,6 @@ import GlobalSearch from './components/GlobalSearch.jsx'
 import Marketing from './components/Marketing.jsx'
 import WhatsApp from './components/WhatsApp.jsx'
 import Financeiro from './components/Financeiro.jsx'
-import Notificacoes from './components/Notificacoes.jsx'
 import LicencaAviso from './components/LicencaAviso.jsx'
 import CadastroProfissional from './components/CadastroProfissional.jsx'
 import Politica from './components/Politica.jsx'
@@ -114,7 +113,7 @@ function Shell({ route, demo, role, userId, name, onSignOut, onNewPatient, newPa
       <Sidebar current={route} onNavigate={go} />
       <main className="content" id="main" tabIndex={-1}>
         {!demo && <LicencaAviso />}
-        {!demo && <div className="topbar-acoes"><GlobalSearch /><Notificacoes /></div>}
+        {!demo && <div className="topbar-acoes"><GlobalSearch /></div>}
         {route === 'inicio' && (
           <Dashboard demo={demo} name={name} onNewPatient={onNewPatient || (() => go('pacientes'))}
                      onNewAppointment={() => go('agenda')} onNavigate={go} />

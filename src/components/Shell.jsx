@@ -1,6 +1,7 @@
 import Logo from './Logo.jsx'
 import { Icon } from './ui.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
+import Notificacoes from './Notificacoes.jsx'
 
 export const PATHS = {
   marketing: 'M3 10v4a1 1 0 0 0 1 1h2l5 4V5L6 9H4a1 1 0 0 0-1 1zM15 9.5a3.5 3.5 0 0 1 0 5M18.5 6.5a8 8 0 0 1 0 11',
@@ -63,9 +64,7 @@ export function Header({ name, date, greeting, onBell, badge, children }) {
       </div>
       <div className="head-actions">
         <ThemeToggle className="theme-head" />
-        <button className="icon-btn" aria-label="Notificações" onClick={onBell}>
-          <Icon d={PATHS.bell} />{badge && <span className="badge" />}
-        </button>
+        {!badge && <Notificacoes />}
         {children}
       </div>
     </header>
