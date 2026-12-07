@@ -1093,3 +1093,12 @@ body.lock .ag-fab{display:none}
   .overlay .sheet-foot > *{flex:1 1 0}
 }
 input:focus,textarea:focus,select:focus{scroll-margin-bottom:170px}
+
+/* ===== Espaçamento lateral da janela no celular (título e campos nunca encostam na borda) ===== */
+@media (max-width:899px){
+  .overlay .sheet > :not(.sheet-body):not(.sheet-foot):not(.sheet-grip){padding-left:20px !important;padding-right:20px !important;box-sizing:border-box !important}
+  .overlay .sheet-body{padding-left:20px !important;padding-right:20px !important;box-sizing:border-box !important;width:100% !important}
+  .overlay .sheet-body > *{max-width:100% !important;margin-left:0 !important;margin-right:0 !important;box-sizing:border-box !important}
+  .overlay .sheet-body input,.overlay .sheet-body select,.overlay .sheet-body textarea{max-width:100% !important;width:100% !important;box-sizing:border-box !important}
+  .overlay .sheet-foot{padding-left:20px !important;padding-right:20px !important}
+}

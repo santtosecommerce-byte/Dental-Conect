@@ -1,8 +1,6 @@
-JANELA PERFEITA (ANDROID E iOS)
+JANELA: ESPACAMENTO LATERAL (ANDROID E iOS)
 
 Substitua no GitHub:
    src/styles.css
 
 Netlify: Trigger deploy > Deploy project without cache.
-
-Teste: abra Novo paciente. A janela deve encostar na base, o miolo deve rolar ate o ultimo campo e Salvar/Cancelar devem ficar fixos embaixo.
