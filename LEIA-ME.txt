@@ -1,8 +1,10 @@
-JANELAS NO CELULAR (CORRECAO DEFINITIVA)
+TUDO CORRIGIDO: CONSENTIMENTOS, JANELAS E ROLAGEM (um zip so)
 
-Substitua no GitHub:
+Substitua no GitHub (mesmos caminhos):
+   src/Patients.jsx
    src/styles.css
+   src/components/ui.jsx
 
 Netlify: Trigger deploy > Deploy project without cache.
 
-Se a janela ainda aparecer cortada, confira no Netlify se o deploy mais recente esta Published e abra o site com a pagina atualizada (puxe para baixo ou feche e reabra a aba).
+Depois, confirme em Deploys que o item mais recente esta Published e reabra o site no celular.

@@ -47,6 +47,19 @@ export function EmptyState({ title, text }) {
 export function Modal({ title, onClose, children, footer }) {
   const panel = useRef(null)
   const titleId = useId()
+  // Trava a página de trás enquanto a janela está aberta (a rolagem fica só dentro da janela)
+  useEffect(() => {
+    const y = window.scrollY
+    const b = document.body
+    const antes = { position: b.style.position, top: b.style.top, width: b.style.width, overflow: b.style.overflow }
+    b.style.position = 'fixed'; b.style.top = `-${y}px`; b.style.width = '100%'; b.style.overflow = 'hidden'
+    b.classList.add('lock')
+    return () => {
+      b.style.position = antes.position; b.style.top = antes.top; b.style.width = antes.width; b.style.overflow = antes.overflow
+      b.classList.remove('lock')
+      window.scrollTo(0, y)
+    }
+  }, [])
 
   useEffect(() => {
     document.body.classList.add('lock')

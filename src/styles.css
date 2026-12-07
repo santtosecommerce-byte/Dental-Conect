@@ -1058,3 +1058,8 @@ body.lock .ag-fab{display:none}
 /* Barra de busca e sino ficam sempre abaixo das janelas */
 .topbar-acoes{position:relative;z-index:5}
 .ag-fab{z-index:60}
+
+/* ===== Rolagem das janelas: só a janela rola, nunca a página de trás ===== */
+.overlay{overscroll-behavior:contain;touch-action:none}
+.overlay .sheet,.overlay .sheet-body{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sheet-body{overflow-y:auto}
