@@ -1,10 +1,6 @@
-TUDO CORRIGIDO: CONSENTIMENTOS, JANELAS E ROLAGEM (um zip so)
+ROLAGEM DO FORMULARIO NO CELULAR
 
-Substitua no GitHub (mesmos caminhos):
-   src/Patients.jsx
+Substitua no GitHub:
    src/styles.css
-   src/components/ui.jsx
 
 Netlify: Trigger deploy > Deploy project without cache.
-
-Depois, confirme em Deploys que o item mais recente esta Published e reabra o site no celular.

@@ -1063,3 +1063,9 @@ body.lock .ag-fab{display:none}
 .overlay{overscroll-behavior:contain;touch-action:none}
 .overlay .sheet,.overlay .sheet-body{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .sheet-body{overflow-y:auto}
+
+/* ===== Rolagem do formulário no celular (corrige campos cortados sob o rodapé) ===== */
+@media (max-width:899px){
+  .overlay{touch-action:auto !important}
+  .sheet-body{flex:1 1 auto !important;min-height:0 !important;overflow-y:auto !important;touch-action:pan-y !important;-webkit-overflow-scrolling:touch !important;overscroll-behavior:contain !important;padding-bottom:28px !important}
+}
