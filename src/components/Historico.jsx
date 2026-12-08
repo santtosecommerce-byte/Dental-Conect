@@ -1,3 +1,4 @@
+import { CATEGORIAS_PROCEDIMENTO } from '../categorias.js'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabase'
 import { EmptyState } from './ui.jsx'
@@ -20,12 +21,13 @@ export default function Historico({ patient, role }) {
   const [err, setErr] = useState('')
   const [filter, setFilter] = useState('tudo')
   const [year, setYear] = useState('todos')
+  const [categoria, setCategoria] = useState('todas')
 
   useEffect(() => {
     let alive = true
     const pid = patient.id
     Promise.all([
-      canClinic ? supabase.from('clinical_entries').select('id, performed_at, evolution, notes, amount, tooth, procedures(name), professionals(name)').eq('patient_id', pid).eq('status', 'ativo') : NONE,
+      canClinic ? supabase.from('clinical_entries').select('id, performed_at, evolution, notes, amount, tooth, categoria_proc, procedures(name), professionals(name)').eq('patient_id', pid).eq('status', 'ativo') : NONE,
       canClinic ? supabase.from('tooth_records').select('id, recorded_at, tooth, condition, note, professionals(name)').eq('patient_id', pid) : NONE,
       canFinance ? supabase.from('payments').select('id, created_at, paid_at, amount_due, amount_paid, method, status').eq('patient_id', pid).neq('status', 'cancelado') : NONE,
       supabase.from('appointments').select('id, starts_at, status, procedures(name)').eq('patient_id', pid),
@@ -35,8 +37,8 @@ export default function Historico({ patient, role }) {
       if (failed) { setErr('Não foi possível carregar o histórico: ' + failed.error.message); setEvents([]); return }
       const list = [
         ...proc.data.map(r => ({ id: 'p' + r.id, at: r.performed_at, kind: 'proc', label: 'Procedimento',
-          title: r.procedures?.name || 'Procedimento', tooth: r.tooth, amount: r.amount,
-          sub: [r.tooth ? 'Dente ' + r.tooth.split(',').join(', ') : null, r.professionals?.name, r.evolution].filter(Boolean).join(' · ') })),
+          title: r.procedures?.name || 'Procedimento', tooth: r.tooth, amount: r.amount, categoria: r.categoria_proc,
+          sub: [r.categoria_proc ? 'Categoria: ' + r.categoria_proc : null, r.tooth ? 'Dente ' + r.tooth.split(',').join(', ') : null, r.professionals?.name, r.evolution].filter(Boolean).join(' · ') })),
         ...odon.data.map(r => ({ id: 'o' + r.id, at: r.recorded_at, kind: 'odon', label: 'Odontograma',
           title: `Dente ${r.tooth}: ${CONDITION[r.condition] || r.condition}`,
           sub: [r.professionals?.name, r.note].filter(Boolean).join(' · ') })),
@@ -71,8 +73,15 @@ export default function Historico({ patient, role }) {
     }
   }, [events])
 
+  const porCategoria = useMemo(() => {
+    const m = {}
+    ;(events || []).filter(e => e.kind === 'proc').forEach(e => { const k = e.categoria || 'Sem categoria'; m[k] = (m[k] || 0) + 1 })
+    const ordem = CATEGORIAS_PROCEDIMENTO.filter(c => m[c]).map(c => [c, m[c]])
+    return m['Sem categoria'] ? [...ordem, ['Sem categoria', m['Sem categoria']]] : ordem
+  }, [events])
+
   const shown = (events || []).filter(e =>
-    (filter === 'tudo' || e.kind === filter) && (year === 'todos' || yearOf(e.at) === year))
+    (filter === 'tudo' || e.kind === filter) && (year === 'todos' || yearOf(e.at) === year) && (categoria === 'todas' || (e.kind === 'proc' && (e.categoria || 'Sem categoria') === categoria)))
 
   const groups = useMemo(() => {
     const g = {}
@@ -115,6 +124,15 @@ export default function Historico({ patient, role }) {
           <button key={k} type="button" className="chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>
         ))}
       </div>
+      {canClinic && porCategoria.length > 0 && (
+        <div className="card" style={{ marginBottom: 12 }}>
+          <p className="kpi-label" style={{ margin: '0 0 8px' }}>Procedimentos por categoria</p>
+          <div className="chips" aria-label="Filtrar por categoria">
+            <button type="button" className="chip" aria-pressed={categoria === 'todas'} onClick={() => setCategoria('todas')}>Todas</button>
+            {porCategoria.map(([c, n]) => <button key={c} type="button" className="chip" aria-pressed={categoria === c} onClick={() => setCategoria(c)}>{c} · {n}</button>)}
+          </div>
+        </div>
+      )}
       {years.length > 1 && (
         <div className="chips" aria-label="Filtrar por ano">
           <button type="button" className="chip" aria-pressed={year === 'todos'} onClick={() => setYear('todos')}>Todos os anos</button>

@@ -1,3 +1,4 @@
+import { CATEGORIAS_PROCEDIMENTO, ordenar } from '../categorias.js'
 import { useCallback, useEffect, useState } from 'react'
 import FotoPaciente from './FotoPaciente.jsx'
 import { supabase } from '../supabase'
@@ -81,7 +82,7 @@ function Procedimentos({ patient, userId }) {
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('clinical_entries')
-      .select('id, performed_at, evolution, amount, tooth, status, motivo, alterado_em, procedure_id, professional_id, procedures(name), professionals(name)')
+      .select('id, performed_at, evolution, amount, tooth, status, motivo, alterado_em, categoria_proc, procedure_id, professional_id, procedures(name), professionals(name)')
       .eq('patient_id', patient.id).order('performed_at', { ascending: false })
     if (error) { setErr('Não foi possível carregar os procedimentos.'); setRows([]) }
     else setRows(data)
@@ -89,7 +90,7 @@ function Procedimentos({ patient, userId }) {
 
   useEffect(() => { load() }, [load])
   useEffect(() => {
-    supabase.from('procedures').select('id, name, default_price').eq('active', true).order('name').then(({ data }) => setProcs(data || []))
+    supabase.from('procedures').select('id, name, default_price, categoria_proc').eq('active', true).order('name').then(({ data }) => setProcs(data || []))
     supabase.from('professionals').select('id, name').eq('active', true).order('name').then(({ data }) => setProfs(data || []))
   }, [])
 
@@ -108,6 +109,7 @@ function Procedimentos({ patient, userId }) {
               <span className="grow">
                 {r.procedures?.name || 'Procedimento'}{r.tooth ? ` · dente ${r.tooth.split(',').join(', ')}` : ''}
                 <small>{dateTime(r.performed_at)} · {r.professionals?.name || '—'}</small>
+                {r.categoria_proc && <small>Categoria: {r.categoria_proc}</small>}
                 {r.evolution && <small>{r.evolution}</small>}
               </span>
               {r.amount != null && <b>{money(r.amount)}</b>}
@@ -165,6 +167,9 @@ function ProcForm({ patient, userId, procs, profs, initial, onClose, onSaved }) 
   async function submit(e) {
     e.preventDefault(); setErr('')
     if (!proc) return setErr('Escolha o procedimento.')
+    const pObj = procs.find(x => x.id === proc)
+    const cat = pObj?.categoria_proc || (CATEGORIAS_PROCEDIMENTO.includes(pObj?.name) ? pObj.name : null)
+    if (!cat) return setErr('Este procedimento não tem categoria. Ajuste o cadastro.')
     if (!prof) return setErr('Escolha o dentista.')
     const val = amount.trim() ? toNum(amount) : null
     if (val !== null && !(val >= 0)) return setErr('Valor inválido.')
@@ -173,9 +178,9 @@ function ProcForm({ patient, userId, procs, profs, initial, onClose, onSaved }) 
     setBusy(true)
     const performed = new Date(when).toISOString()
     const res = initial
-      ? await supabase.rpc('corrigir_procedimento', { p_id: initial.id, p_procedure: proc, p_performed: performed, p_tooth: tooth,
+      ? await supabase.rpc('corrigir_procedimento', { p_id: initial.id, p_procedure: proc, p_categoria: cat, p_performed: performed, p_tooth: tooth,
           p_amount: val, p_evolution: evo, p_professional: prof, p_motivo: motivo.trim() })
-      : await supabase.from('clinical_entries').insert({ patient_id: patient.id, professional_id: prof, procedure_id: proc,
+      : await supabase.from('clinical_entries').insert({ patient_id: patient.id, professional_id: prof, procedure_id: proc, categoria_proc: cat,
           performed_at: performed, evolution: evo.trim() || null, amount: val, tooth, created_by: userId })
     if (res.error) { setErr('Não foi possível salvar: ' + res.error.message); return setBusy(false) }
     onSaved()
@@ -194,7 +199,7 @@ function ProcForm({ patient, userId, procs, profs, initial, onClose, onSaved }) 
       <form id="proc-form" onSubmit={submit}>
         {initial && <p className="muted small">A versão anterior fica guardada no histórico, marcada como substituída.</p>}
         <label>Procedimento *<select value={proc} onChange={e => pickProc(e.target.value)}>
-          <option value="">Escolha…</option>{procs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+          <option value="">Escolha…</option>{ordenar(procs).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select></label>
         <div className="field-row">
           <label>Data e hora *<input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)} required /></label>

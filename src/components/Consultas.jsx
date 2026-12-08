@@ -1,3 +1,4 @@
+import { ordenar } from '../categorias.js'
 import { useEffect, useState } from 'react'
 import { tocarConfirmacao } from '../sound.js'
 import { supabase } from '../supabase'
@@ -36,7 +37,7 @@ export default function AppointmentForm({ appt, day, userId, onClose, onSaved })
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    supabase.from('procedures').select('id, name, default_minutes').eq('active', true).order('name').then(({ data }) => setProcs(data || []))
+    supabase.from('procedures').select('id, name, default_minutes, categoria_proc').eq('active', true).order('name').then(({ data }) => setProcs(data || []))
     supabase.from('professionals').select('id, name').eq('active', true).order('name').then(({ data }) => {
       setProfs(data || []); if (!prof && data?.length) setProf(data[0].id)
     })
@@ -130,7 +131,7 @@ export default function AppointmentForm({ appt, day, userId, onClose, onSaved })
             : <button type="button" className="link" onClick={() => setSemCadastro(true)}>sem cadastro? agendar pelo nome</button>}
         </p>
         <label>Procedimento *<select value={proc} onChange={e => pickProc(e.target.value)}>
-          <option value="">Escolha…</option>{procs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+          <option value="">Escolha…</option>{ordenar(procs).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         <label>Profissional *<select value={prof} onChange={e => setProf(e.target.value)}>
           {profs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         <div className="field-row">
