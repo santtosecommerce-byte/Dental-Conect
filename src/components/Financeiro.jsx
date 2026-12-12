@@ -4,8 +4,8 @@ import { supabase } from '../supabase'
 import { EmptyState } from './ui.jsx'
 import { AreaChart, HBars } from './Charts.jsx'
 import PainelFinanceiro from './PainelFinanceiro.jsx'
+import FormaPagamento from './FormaPagamento.jsx'
 
-const FORMAS = ['Pix', 'Crédito', 'Débito', 'Dinheiro']
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 const money = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const moneyK = v => 'R$ ' + (v >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : Math.round(v))
@@ -24,6 +24,7 @@ export default function Financeiro({ role }) {
   const [pagando, setPagando] = useState(null) // id da cobrança em edição
   const [valor, setValor] = useState('')
   const [forma, setForma] = useState('Pix')
+  const [parcelas, setParcelas] = useState(1)
   const [busy, setBusy] = useState(false)
 
   const podeAcessar = role === 'admin' || role === 'recepcionista'
@@ -72,12 +73,14 @@ export default function Financeiro({ role }) {
     const v = Number(String(valor).replace(',', '.'))
     const restante = Math.max(0, Number(r.amount_due) - Number(r.amount_paid))
     if (!v || v <= 0) return setErr('Informe um valor maior que zero.')
+    if (!forma) return setErr('Escolha a forma de pagamento.')
     if (v > restante + 0.001) return setErr(`O valor passa do saldo (${money(restante)}).`)
     setBusy(true); setErr('')
     const novoPago = Number(r.amount_paid) + v
     const status = novoPago >= Number(r.amount_due) - 0.001 ? 'pago' : 'parcial'
+    const extra = forma === 'Crédito' ? { parcelas, valor_parcela: Number(r.amount_due) / parcelas } : {}
     const { error } = await supabase.from('payments')
-      .update({ amount_paid: novoPago, method: forma, status, paid_at: new Date().toISOString() })
+      .update({ amount_paid: novoPago, method: forma, status, paid_at: new Date().toISOString(), ...extra })
       .eq('id', r.id)
     setBusy(false)
     if (error) return setErr('Não foi possível registrar: ' + error.message)
@@ -156,11 +159,11 @@ export default function Financeiro({ role }) {
                   <div className="fin-valor"><b>{money(restante)}</b>{Number(r.amount_paid) > 0 && <small>já pago {money(r.amount_paid)}</small>}</div>
                 </div>
                 {!aberto ? (
-                  <button className="btn-ghost sm" onClick={() => { setPagando(r.id); setValor(String(restante).replace('.', ',')); setForma('Pix') }}>Registrar recebimento</button>
+                  <button className="btn-ghost sm" onClick={() => { setPagando(r.id); setValor(String(restante).replace('.', ',')); setForma('Pix'); setParcelas(1) }}>Registrar recebimento</button>
                 ) : (
                   <div className="fin-form">
                     <label>Valor<input inputMode="decimal" value={valor} onChange={e => setValor(e.target.value)} /></label>
-                    <label>Forma<select value={forma} onChange={e => setForma(e.target.value)}>{FORMAS.map(f => <option key={f}>{f}</option>)}</select></label>
+                    <FormaPagamento value={forma} onChange={setForma} parcelas={parcelas} onParcelas={setParcelas} obrigatorio id={`forma-${r.id}`} />
                     <div className="fin-acoes">
                       <button className="btn" disabled={busy} onClick={() => registrarRecebimento(r)}>{busy ? 'Salvando…' : 'Confirmar'}</button>
                       <button className="btn-ghost" onClick={() => setPagando(null)}>Cancelar</button>

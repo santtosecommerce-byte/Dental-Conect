@@ -1152,13 +1152,15 @@ input:focus,textarea:focus,select:focus{scroll-margin-bottom:170px}
 .wp-bloco h2 { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin: 0 0 4px; }
 .wp-texto { white-space: pre-wrap; font-size: .92rem; margin: 6px 0; }
 .wp-cancelada { opacity: .6; }
-.wp-form { display: grid; gap: 12px; }
-.wp-form label { display: grid; gap: 6px; font-size: .9rem; }
-.wp-form textarea { width: 100%; resize: vertical; }
-.wp-datas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.wp-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; min-width: 0; }
+.wp-form label { display: grid; gap: 6px; font-size: .9rem; min-width: 0; width: 100%; }
+.wp-form input, .wp-form textarea { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.wp-form textarea { resize: vertical; }
+.wp-datas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; min-width: 0; }
+.wp-datas input[type=date], .wp-datas input[type=time] { -webkit-appearance: none; appearance: none; padding-right: 10px; }
 .wp-prazo { display: grid; grid-template-columns: 1fr 90px auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(127,127,127,.2); }
 .wp-prazo input { width: 90px; }
 @media (max-width: 420px) {
-  .wp-datas { grid-template-columns: 1fr; }
+  .wp-datas { grid-template-columns: minmax(0, 1fr); }
   .wp-prazo { grid-template-columns: 1fr 80px auto; }
 }

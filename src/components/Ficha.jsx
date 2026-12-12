@@ -1,6 +1,7 @@
 import { CATEGORIAS_PROCEDIMENTO, ordenar } from '../categorias.js'
 import { useCallback, useEffect, useState } from 'react'
 import FotoPaciente from './FotoPaciente.jsx'
+import FormaPagamento from './FormaPagamento.jsx'
 import { supabase } from '../supabase'
 import { Card, EmptyState, Modal } from './ui.jsx'
 import Odontograma from './Odontograma.jsx'
@@ -9,7 +10,6 @@ import NotasFiscais from './NotasFiscais.jsx'
 
 const TEETH_UP = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28]
 const TEETH_LO = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38]
-const METHODS = ['Pix', 'Dinheiro', 'Cartão', 'Boleto', 'Transferência']
 
 const money = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const toNum = s => { const n = parseFloat(String(s).replace(/\./g, '').replace(',', '.')); return Number.isFinite(n) ? n : NaN }
@@ -240,13 +240,7 @@ function ProcForm({ patient, userId, procs, profs, initial, onClose, onSaved }) 
         </fieldset>
         <label>Valor cobrado (opcional)<input inputMode="decimal" placeholder="0,00" value={amount} onChange={e => setAmount(e.target.value)} /></label>
         {valorNum > 0 && <>
-          <label>Forma de pagamento *<select value={forma} onChange={e => setForma(e.target.value)}>
-            <option value="">Escolha…</option>
-            <option value="Dinheiro">Dinheiro</option>
-            <option value="Pix">PIX</option>
-            <option value="Débito">Cartão de débito</option>
-            <option value="Crédito">Cartão de crédito</option>
-          </select></label>
+          <FormaPagamento value={forma} onChange={setForma} obrigatorio id="forma-proc" />
           {forma === 'Crédito' && <>
             <div className="field-row">
               <label>Parcelas *<select value={parcelas} onChange={e => setParcelas(Number(e.target.value))}>
@@ -380,17 +374,21 @@ function ChargeForm({ patient, onClose, onSaved }) {
 function PayForm({ charge, onClose, onSaved }) {
   const saldo = Number(charge.amount_due) - Number(charge.amount_paid)
   const [v, setV] = useState(String(saldo.toFixed(2)).replace('.', ','))
-  const [method, setMethod] = useState('Pix')
+  const [method, setMethod] = useState('')
+  const [parcelas, setParcelas] = useState(1)
   const [err, setErr] = useState(''), [busy, setBusy] = useState(false)
   async function submit(e) {
     e.preventDefault(); setErr('')
     const n = toNum(v)
     if (!(n > 0) || n > saldo + 0.001) return setErr(`Informe um valor entre R$ 0,01 e ${money(saldo)}.`)
+    if (!method) return setErr('Escolha a forma de pagamento.')
     const novoPago = Number(charge.amount_paid) + n
     const status = novoPago >= Number(charge.amount_due) - 0.001 ? 'pago' : 'parcial'
     setBusy(true)
+    const extra = method === 'Crédito'
+      ? { parcelas, valor_parcela: Number(charge.amount_due) / parcelas } : {}
     const { error } = await supabase.from('payments').update({
-      amount_paid: novoPago, method, status, paid_at: new Date().toISOString(),
+      amount_paid: novoPago, method, status, paid_at: new Date().toISOString(), ...extra,
     }).eq('id', charge.id)
     if (error) { setErr('Não foi possível registrar: ' + error.message); return setBusy(false) }
     onSaved()
@@ -402,8 +400,7 @@ function PayForm({ charge, onClose, onSaved }) {
       <form id="pay-form" onSubmit={submit}>
         <p className="muted small">Saldo: {money(saldo)}</p>
         <label>Valor recebido *<input inputMode="decimal" value={v} onChange={e => setV(e.target.value)} required /></label>
-        <label>Forma<select value={method} onChange={e => setMethod(e.target.value)}>
-          {METHODS.map(m => <option key={m}>{m}</option>)}</select></label>
+        <FormaPagamento value={method} onChange={setMethod} parcelas={parcelas} onParcelas={setParcelas} obrigatorio id="forma-recebimento" />
         {err && <p className="err" role="alert">{err}</p>}
       </form>
     </Modal>
