@@ -3,8 +3,9 @@ import { tocarConfirmacao } from '../sound.js'
 import { supabase } from '../supabase'
 import { EmptyState } from './ui.jsx'
 import { AreaChart, HBars } from './Charts.jsx'
+import PainelFinanceiro from './PainelFinanceiro.jsx'
 
-const FORMAS = ['Pix', 'Dinheiro', 'Cartão', 'Boleto', 'Transferência']
+const FORMAS = ['Pix', 'Crédito', 'Débito', 'Dinheiro']
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 const money = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const moneyK = v => 'R$ ' + (v >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : Math.round(v))
@@ -112,6 +113,8 @@ export default function Financeiro({ role }) {
         <div><h1>Financeiro</h1><p className="muted small">Recebimentos, saldos e cobranças do consultório.</p></div>
         <button className="btn-ghost sm" onClick={exportarCsv}>Exportar CSV</button>
       </header>
+
+      <PainelFinanceiro />
 
       <div className="fin-mes" role="group" aria-label="Mês">
         <button className="btn-ghost sm" aria-label="Mês anterior" onClick={() => mudarMes(-1)}>‹</button>

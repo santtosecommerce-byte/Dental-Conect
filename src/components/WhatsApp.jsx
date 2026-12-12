@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabase'
-import { EmptyState } from './ui.jsx'
+import { EmptyState, Modal } from './ui.jsx'
 
 // Modelos aprovados no texto acolhedor e objetivo. {{1}} nome, {{2}} data, {{3}} horário.
 const MODELOS = {
@@ -15,6 +15,24 @@ const dataExtenso = iso => new Date(iso).toLocaleDateString('pt-BR', { weekday: 
 const primeiroNome = nome => (nome || '').trim().split(/\s+/)[0] || ''
 const numeroWa = tel => { const d = (tel || '').replace(/\D/g, ''); if (!d) return null; return d.length <= 11 ? '55' + d : d }
 const diaISO = offset => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + offset); return d }
+const pad = n => String(n).padStart(2, '0')
+const dataLocal = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+const dataHoraBr = iso => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+const STATUS = {
+  agendada: { nome: 'Agendada', cls: 'pill' },
+  enviada: { nome: 'Enviada', cls: 'pill' },
+  falha: { nome: 'Falha no envio', cls: 'pill' },
+  cancelada: { nome: 'Cancelada', cls: 'pill' },
+}
+// Data sugerida: data do procedimento + prazo em meses, às 09:00
+function dataSugerida(performedAt, meses) {
+  const d = new Date(performedAt); d.setMonth(d.getMonth() + meses)
+  return { data: dataLocal(d), horario: '09:00' }
+}
+function textoRetorno(nome, meses) {
+  const per = meses === 1 ? 'mês' : 'meses'
+  return `Olá, ${nome}! Já se passaram ${meses} ${per} desde o seu procedimento com a Dra. Ananda Faria. Que tal agendar sua avaliação de retorno? Responda esta mensagem e combinamos o melhor horário. Até breve!`
+}
 
 export default function WhatsApp({ role }) {
   const [dia, setDia] = useState(1) // 0 = hoje, 1 = amanhã
@@ -25,6 +43,13 @@ export default function WhatsApp({ role }) {
   const [loading, setLoading] = useState(false)
   const [err, setErr] = useState('')
   const [msg, setMsg] = useState('')
+  const [retornos, setRetornos] = useState([])
+  const [programadas, setProgramadas] = useState([])
+  const [procs, setProcs] = useState([])
+  const [recarga, setRecarga] = useState(0)
+  const [janela, setJanela] = useState(null) // { modo: 'criar'|'editar', entry?, msg?, texto, data, horario }
+  const [salvando, setSalvando] = useState(false)
+  const [janelaErr, setJanelaErr] = useState('')
 
   const podeAcessar = role === 'admin' || role === 'recepcionista'
 
@@ -63,6 +88,30 @@ export default function WhatsApp({ role }) {
     return () => { vivo = false }
   }, [dia, podeAcessar])
 
+  useEffect(() => {
+    if (!podeAcessar) return
+    let vivo = true
+    const desde = new Date(); desde.setDate(desde.getDate() - 400)
+    Promise.all([
+      supabase.from('clinical_entries')
+        .select('id, patient_id, performed_at, procedures(name, prazo_retorno_meses), patients(full_name, whatsapp, phone)')
+        .eq('status', 'ativo').gte('performed_at', desde.toISOString())
+        .order('performed_at', { ascending: false }),
+      supabase.from('mensagens_programadas')
+        .select('id, entry_id, patient_id, texto, agendada_para, status, enviada_em, falha_motivo, criada_em, patients(full_name, whatsapp, phone), clinical_entries(procedures(name))')
+        .order('agendada_para', { ascending: true }),
+      supabase.from('procedures').select('id, name, prazo_retorno_meses').eq('active', true).order('name'),
+    ]).then(([en, ms, pr]) => {
+      if (!vivo) return
+      if (en.error || ms.error || pr.error) { setErr('Não foi possível carregar os retornos programados.'); return }
+      const comAgendamento = new Set(ms.data.filter(m => m.status === 'agendada').map(m => m.entry_id))
+      setRetornos(en.data.filter(e => e.procedures?.prazo_retorno_meses && !comAgendamento.has(e.id)))
+      setProgramadas(ms.data)
+      setProcs(pr.data)
+    })
+    return () => { vivo = false }
+  }, [podeAcessar, recarga])
+
   if (!podeAcessar) return <EmptyState title="Acesso restrito" text="A aba WhatsApp é liberada para administrador e recepção." />
 
   const texto = (a, m) => MODELOS[m].texto(primeiroNome(a.patients?.full_name), dataExtenso(a.starts_at), hora(a.starts_at))
@@ -82,6 +131,74 @@ export default function WhatsApp({ role }) {
     setEnvios(e => ({ ...e, [`${a.id}:${m}`]: data.enviado_em }))
     setMsg(`Envio registrado para ${primeiroNome(a.patients?.full_name)}.`)
     setTimeout(() => setMsg(''), 3000)
+  }
+
+  function abrirCriar(e) {
+    const { data, horario } = dataSugerida(e.performed_at, e.procedures.prazo_retorno_meses)
+    setJanelaErr('')
+    setJanela({ modo: 'criar', entry: e, texto: textoRetorno(primeiroNome(e.patients?.full_name), e.procedures.prazo_retorno_meses), data, horario })
+  }
+  function abrirEditar(m) {
+    const d = new Date(m.agendada_para)
+    setJanelaErr('')
+    setJanela({ modo: 'editar', msg: m, texto: m.texto, data: dataLocal(d), horario: `${pad(d.getHours())}:${pad(d.getMinutes())}` })
+  }
+
+  async function salvarJanela() {
+    const { texto, data, horario } = janela
+    if (!texto.trim()) return setJanelaErr('Escreva a mensagem.')
+    const quando = new Date(`${data}T${horario}:00`)
+    if (!data || !horario || isNaN(quando)) return setJanelaErr('Escolha a data e o horário.')
+    if (quando <= new Date()) return setJanelaErr('Escolha uma data e horário futuros.')
+    setSalvando(true); setJanelaErr('')
+    const agendada_para = quando.toISOString()
+    const res = janela.modo === 'criar'
+      ? await supabase.from('mensagens_programadas').insert({
+          patient_id: janela.entry.patient_id, entry_id: janela.entry.id, texto: texto.trim(), agendada_para,
+        })
+      : await supabase.from('mensagens_programadas').update({ texto: texto.trim(), agendada_para }).eq('id', janela.msg.id)
+    setSalvando(false)
+    if (res.error) {
+      return setJanelaErr(res.error.code === '23505'
+        ? 'Já existe uma mensagem agendada para este procedimento.'
+        : 'Não foi possível salvar: ' + res.error.message)
+    }
+    setJanela(null)
+    setMsg(janela.modo === 'criar' ? 'Mensagem programada.' : 'Agendamento atualizado.')
+    setTimeout(() => setMsg(''), 3000)
+    setRecarga(r => r + 1)
+  }
+
+  async function cancelarProgramada(m) {
+    if (!window.confirm(`Cancelar a mensagem programada para ${primeiroNome(m.patients?.full_name)}?`)) return
+    const { error } = await supabase.from('mensagens_programadas').update({ status: 'cancelada' }).eq('id', m.id)
+    if (error) return setErr('Não foi possível cancelar: ' + error.message)
+    setRecarga(r => r + 1)
+  }
+
+  // Só após a data programada, e só por ação explícita da recepção
+  async function marcarEnviada(m) {
+    const { error } = await supabase.from('mensagens_programadas')
+      .update({ status: 'enviada', canal: 'manual', enviada_em: new Date().toISOString() }).eq('id', m.id)
+    if (error) return setErr('Não foi possível registrar o envio: ' + error.message)
+    setRecarga(r => r + 1)
+  }
+
+  function abrirWhatsAppProgramada(m) {
+    const num = numeroWa(m.patients?.whatsapp || m.patients?.phone)
+    if (!num) return setErr('Este paciente não tem WhatsApp cadastrado.')
+    setErr('')
+    window.open(`https://wa.me/${num}?text=${encodeURIComponent(m.texto)}`, '_blank', 'noopener')
+  }
+
+  async function salvarPrazo(p, valor) {
+    const n = valor === '' ? null : Number(valor)
+    if (n !== null && (!Number.isInteger(n) || n < 1 || n > 60)) return setErr('Informe de 1 a 60 meses, ou deixe vazio.')
+    const { error } = await supabase.from('procedures').update({ prazo_retorno_meses: n }).eq('id', p.id)
+    if (error) return setErr('Não foi possível salvar o prazo: ' + error.message)
+    setErr('')
+    setProcs(lista => lista.map(x => x.id === p.id ? { ...x, prazo_retorno_meses: n } : x))
+    setRecarga(r => r + 1)
   }
 
   return (
@@ -128,6 +245,101 @@ export default function WhatsApp({ role }) {
             )
           })}
         </section>
+      )}
+
+      <section className="card wp-bloco" aria-labelledby="wp-ret">
+        <h2 id="wp-ret">Retornos a programar</h2>
+        <p className="muted small">Procedimentos com prazo de retorno definido. Programe a mensagem com data e horário. Ela fica agendada até você abrir o WhatsApp e registrar o envio.</p>
+        {retornos.length === 0 ? (
+          <p className="muted small">Nenhum retorno pendente de programação.</p>
+        ) : retornos.map(e => {
+          const meses = e.procedures.prazo_retorno_meses
+          const sug = dataSugerida(e.performed_at, meses)
+          const temNumero = !!(e.patients?.whatsapp || e.patients?.phone)
+          const temConsent = consentidos.has(e.patient_id)
+          return (
+            <article key={e.id} className="wa-row">
+              <div className="wa-head">
+                <div><b>{e.patients?.full_name || 'Paciente'}</b><small>{e.procedures.name} · realizado em {new Date(e.performed_at).toLocaleDateString('pt-BR')} · retorno em {meses} {meses === 1 ? 'mês' : 'meses'} ({sug.data.split('-').reverse().join('/')})</small></div>
+              </div>
+              {!temNumero && <small className="muted">Sem WhatsApp cadastrado.</small>}
+              {temNumero && !temConsent && <small className="muted">Sem autorização de WhatsApp. Não programe.</small>}
+              <div className="wa-actions">
+                <button className="btn" disabled={!temNumero || !temConsent} onClick={() => abrirCriar(e)}>Programar mensagem</button>
+              </div>
+            </article>
+          )
+        })}
+      </section>
+
+      <section className="card wp-bloco" aria-labelledby="wp-prog">
+        <h2 id="wp-prog">Mensagens programadas</h2>
+        {programadas.length === 0 ? (
+          <p className="muted small">Nenhuma mensagem programada.</p>
+        ) : programadas.map(m => {
+          const agendada = m.status === 'agendada'
+          const vencida = agendada && new Date(m.agendada_para) <= new Date()
+          const temNumero = !!(m.patients?.whatsapp || m.patients?.phone)
+          const st = vencida ? { nome: 'Pronta para enviar' } : STATUS[m.status]
+          return (
+            <article key={m.id} className={`wa-row${m.status === 'cancelada' ? ' wp-cancelada' : ''}`}>
+              <div className="wa-head">
+                <div><b>{m.patients?.full_name || 'Paciente'}</b><small>{m.clinical_entries?.procedures?.name || 'Procedimento'} · {dataHoraBr(m.agendada_para)}</small></div>
+                <span className="pill">{st?.nome}</span>
+              </div>
+              <p className="wp-texto">{m.texto}</p>
+              {m.status === 'enviada' && m.enviada_em && <small className="muted">Envio registrado em {dataHoraBr(m.enviada_em)}.</small>}
+              {m.status === 'falha' && <small className="err">Falha no envio: {m.falha_motivo || 'motivo não informado'}</small>}
+              {agendada && (
+                <div className="wa-actions">
+                  <button className="btn" disabled={!temNumero} onClick={() => abrirWhatsAppProgramada(m)}>Abrir WhatsApp</button>
+                  {vencida && <button className="btn-ghost" onClick={() => marcarEnviada(m)}>Marcar enviada</button>}
+                  <button className="btn-ghost" onClick={() => abrirEditar(m)}>Editar / reagendar</button>
+                  <button className="btn-ghost" onClick={() => cancelarProgramada(m)}>Cancelar</button>
+                </div>
+              )}
+            </article>
+          )
+        })}
+      </section>
+
+      {role === 'admin' && (
+        <details className="card wp-bloco">
+          <summary><b>Prazos de retorno por procedimento</b></summary>
+          <p className="muted small">Meses até o retorno sugerido. Deixe vazio para procedimentos sem retorno programado.</p>
+          {procs.map(p => (
+            <div key={p.id} className="wp-prazo">
+              <span>{p.name}</span>
+              <input type="number" min="1" max="60" defaultValue={p.prazo_retorno_meses ?? ''} aria-label={`Prazo de retorno em meses: ${p.name}`}
+                onBlur={e => { if (String(p.prazo_retorno_meses ?? '') !== e.target.value) salvarPrazo(p, e.target.value) }} />
+              <small className="muted">meses</small>
+            </div>
+          ))}
+        </details>
+      )}
+
+      {janela && (
+        <Modal title={janela.modo === 'criar' ? 'Programar mensagem' : 'Editar agendamento'} onClose={() => !salvando && setJanela(null)}
+          footer={<>
+            <button className="btn-ghost" onClick={() => setJanela(null)} disabled={salvando}>Cancelar</button>
+            <button className="btn" onClick={salvarJanela} disabled={salvando}>{salvando ? 'Salvando…' : janela.modo === 'criar' ? 'Confirmar agendamento' : 'Salvar'}</button>
+          </>}>
+          <div className="wp-form">
+            <label>Mensagem
+              <textarea rows="6" value={janela.texto} onChange={e => setJanela(j => ({ ...j, texto: e.target.value }))} maxLength={1000} />
+            </label>
+            <div className="wp-datas">
+              <label>Data de envio
+                <input type="date" value={janela.data} min={dataLocal(new Date())} onChange={e => setJanela(j => ({ ...j, data: e.target.value }))} />
+              </label>
+              <label>Horário
+                <input type="time" value={janela.horario} onChange={e => setJanela(j => ({ ...j, horario: e.target.value }))} />
+              </label>
+            </div>
+            <small className="muted">A mensagem fica agendada. Ela só será marcada como enviada quando você registrar o envio.</small>
+            {janelaErr && <p className="err" role="alert">{janelaErr}</p>}
+          </div>
+        </Modal>
       )}
       <p className="muted small wa-rodape">Contato da clínica: {CLINICA}</p>
     </>

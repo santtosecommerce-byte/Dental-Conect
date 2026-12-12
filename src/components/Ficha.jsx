@@ -153,6 +153,15 @@ function ProcForm({ patient, userId, procs, profs, initial, onClose, onSaved }) 
   const [prof, setProf] = useState(initial?.professional_id || patient.professional_id || profs[0]?.id || '')
   const [amount, setAmount] = useState(initial?.amount != null ? String(initial.amount).replace('.', ',') : '')
   const [evo, setEvo] = useState(initial?.evolution || '')
+  const [forma, setForma] = useState('')
+  const [parcelas, setParcelas] = useState(1)
+  const [taxaTipo, setTaxaTipo] = useState('pct')
+  const [taxaValor, setTaxaValor] = useState('')
+  const valorNum = amount.trim() ? (toNum(amount) || 0) : 0
+  const taxaNum = taxaValor.trim() ? (toNum(taxaValor) || 0) : 0
+  const taxaReais = taxaTipo === 'pct' ? valorNum * taxaNum / 100 : taxaNum
+  const liquido = Math.max(0, valorNum - taxaReais)
+  const valorParcela = parcelas ? valorNum / parcelas : 0
   const [motivo, setMotivo] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -174,15 +183,33 @@ function ProcForm({ patient, userId, procs, profs, initial, onClose, onSaved }) 
     const val = amount.trim() ? toNum(amount) : null
     if (val !== null && !(val >= 0)) return setErr('Valor inválido.')
     if (initial && !motivo.trim()) return setErr('Informe o motivo da correção.')
+    if (val > 0 && !forma) return setErr('Escolha a forma de pagamento.')
     const tooth = teeth.size ? [...teeth].sort((a, b) => a - b).map(n => String(n)).join(',') : null
     setBusy(true)
     const performed = new Date(when).toISOString()
-    const res = initial
-      ? await supabase.rpc('corrigir_procedimento', { p_id: initial.id, p_procedure: proc, p_categoria: cat, p_performed: performed, p_tooth: tooth,
-          p_amount: val, p_evolution: evo, p_professional: prof, p_motivo: motivo.trim() })
-      : await supabase.from('clinical_entries').insert({ patient_id: patient.id, professional_id: prof, procedure_id: proc, categoria_proc: cat,
-          performed_at: performed, evolution: evo.trim() || null, amount: val, tooth, created_by: userId })
-    if (res.error) { setErr('Não foi possível salvar: ' + res.error.message); return setBusy(false) }
+    const pct = taxaTipo === 'pct' ? taxaNum : 0
+    const fixo = taxaTipo === 'pct' ? 0 : taxaNum
+    let novoId = null, aviso = ''
+    if (initial) {
+      const r1 = await supabase.rpc('corrigir_procedimento', { p_id: initial.id, p_procedure: proc, p_categoria: cat, p_performed: performed, p_tooth: tooth,
+        p_amount: val, p_evolution: evo, p_professional: prof, p_motivo: motivo.trim() })
+      if (r1.error) { setErr('Não foi possível salvar: ' + r1.error.message); return setBusy(false) }
+      novoId = r1.data
+      const c = await supabase.rpc('cancelar_cobranca_procedimento', { p_entry: initial.id })
+      if (c.error) { setErr('Procedimento corrigido, mas o financeiro não foi atualizado: ' + c.error.message); return setBusy(false) }
+      if (c.data === 'recebido') { novoId = null; aviso = 'O lançamento anterior já tem recebimento no financeiro. Ele foi mantido para não duplicar; ajuste pelo Financeiro.' }
+    } else {
+      const r1 = await supabase.from('clinical_entries').insert({ patient_id: patient.id, professional_id: prof, procedure_id: proc, categoria_proc: cat,
+        performed_at: performed, evolution: evo.trim() || null, amount: val, tooth, created_by: userId }).select('id').single()
+      if (r1.error) { setErr('Não foi possível salvar: ' + r1.error.message); return setBusy(false) }
+      novoId = r1.data.id
+    }
+    if (novoId && val > 0) {
+      const g = await supabase.rpc('gravar_cobranca_procedimento', { p_entry: novoId, p_amount: val, p_method: forma,
+        p_parcelas: forma === 'Crédito' ? parcelas : 1, p_taxa_pct: pct, p_taxa_valor: fixo })
+      if (g.error) { setErr('Procedimento salvo, mas o lançamento no financeiro falhou: ' + g.error.message); return setBusy(false) }
+    }
+    if (aviso) window.alert(aviso)
     onSaved()
   }
 
@@ -212,6 +239,31 @@ function ProcForm({ patient, userId, procs, profs, initial, onClose, onSaved }) 
           <div className="tooth-grid" aria-label="Arcada inferior">{TEETH_LO.map(teethBtn)}</div>
         </fieldset>
         <label>Valor cobrado (opcional)<input inputMode="decimal" placeholder="0,00" value={amount} onChange={e => setAmount(e.target.value)} /></label>
+        {valorNum > 0 && <>
+          <label>Forma de pagamento *<select value={forma} onChange={e => setForma(e.target.value)}>
+            <option value="">Escolha…</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Pix">PIX</option>
+            <option value="Débito">Cartão de débito</option>
+            <option value="Crédito">Cartão de crédito</option>
+          </select></label>
+          {forma === 'Crédito' && <>
+            <div className="field-row">
+              <label>Parcelas *<select value={parcelas} onChange={e => setParcelas(Number(e.target.value))}>
+                {Array.from({ length: 12 }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}x</option>)}
+              </select></label>
+              <label>Valor de cada parcela<input readOnly value={money(valorParcela)} /></label>
+            </div>
+            <div className="field-row">
+              <label>Taxa da maquininha<select value={taxaTipo} onChange={e => setTaxaTipo(e.target.value)}>
+                <option value="pct">Percentual (%)</option>
+                <option value="valor">Valor (R$)</option>
+              </select></label>
+              <label>{taxaTipo === 'pct' ? 'Taxa (%)' : 'Taxa (R$)'}<input inputMode="decimal" placeholder="0" value={taxaValor} onChange={e => setTaxaValor(e.target.value)} /></label>
+            </div>
+            <label>Valor líquido estimado a receber<input readOnly value={money(liquido)} /></label>
+          </>}
+        </>}
         <label>Evolução / observações<textarea rows={3} value={evo} onChange={e => setEvo(e.target.value)} /></label>
         {initial && <label>Motivo da correção *<input value={motivo} maxLength={200} onChange={e => setMotivo(e.target.value)} placeholder="Ex.: dente digitado errado" /></label>}
         {err && <p className="err" role="alert">{err}</p>}

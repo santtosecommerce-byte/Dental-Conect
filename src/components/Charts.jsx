@@ -1,5 +1,5 @@
 // Gráficos SVG sem bibliotecas externas. Visual escuro, com grade e rótulos.
-export function AreaChart({ values, labels, format = v => v, height = 220 }) {
+export function AreaChart({ values, labels, format = v => v, height = 220, tips }) {
   const W = 640, H = height, PL = 56, PR = 16, PT = 16, PB = 30
   const max = Math.max(1, ...values) * 1.1
   const xs = values.map((_, i) => PL + (i / Math.max(1, values.length - 1)) * (W - PL - PR))
@@ -27,7 +27,7 @@ export function AreaChart({ values, labels, format = v => v, height = 220 }) {
       })}
       <path d={area} fill="url(#anArea)" />
       <path d={line} fill="none" stroke="#60a5fa" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-      {xs.map((x, i) => <circle key={i} cx={x} cy={ys[i]} r={i === last ? 5 : 3} className={i === last ? 'an-dot-last' : 'an-dot'} />)}
+      {xs.map((x, i) => <circle key={i} cx={x} cy={ys[i]} r={i === last ? 5 : 3} className={i === last ? 'an-dot-last' : 'an-dot'}>{tips && tips[i] && <title>{tips[i]}</title>}</circle>)}
       {labels.map((l, i) => <text key={i} x={xs[i]} y={H - 8} textAnchor="middle" className="an-tick">{l}</text>)}
     </svg>
   )
