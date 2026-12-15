@@ -155,6 +155,7 @@ function ProcForm({ patient, userId, procs, profs, initial, onClose, onSaved }) 
   const [amount, setAmount] = useState(initial?.amount != null ? String(initial.amount).replace('.', ',') : '')
   const [evo, setEvo] = useState(initial?.evolution || '')
   const [forma, setForma] = useState('')
+  const [situacao, setSituacao] = useState('recebido') // 'recebido' | 'pendente'
   const [parcelas, setParcelas] = useState(1)
   const [taxaTipo, setTaxaTipo] = useState('pct')
   const [taxaValor, setTaxaValor] = useState('')
@@ -184,7 +185,7 @@ function ProcForm({ patient, userId, procs, profs, initial, onClose, onSaved }) 
     const val = amount.trim() ? toNum(amount) : null
     if (val !== null && !(val >= 0)) return setErr('Valor inválido.')
     if (initial && !motivo.trim()) return setErr('Informe o motivo da correção.')
-    if (val > 0 && !forma) return setErr('Escolha a forma de pagamento.')
+    if (val > 0 && situacao === 'recebido' && !forma) return setErr('Escolha a forma de pagamento.')
     const tooth = teeth.size ? [...teeth].sort((a, b) => a - b).map(n => String(n)).join(',') : null
     setBusy(true)
     const performed = new Date(when).toISOString()
@@ -206,8 +207,8 @@ function ProcForm({ patient, userId, procs, profs, initial, onClose, onSaved }) 
       novoId = r1.data.id
     }
     if (novoId && val > 0) {
-      const g = await supabase.rpc('gravar_cobranca_procedimento', { p_entry: novoId, p_amount: val, p_method: forma,
-        p_parcelas: forma === 'Crédito' ? parcelas : 1, p_taxa_pct: pct, p_taxa_valor: fixo })
+      const g = await supabase.rpc('gravar_cobranca_procedimento', { p_entry: novoId, p_amount: val, p_method: forma || null,
+        p_parcelas: forma === 'Crédito' ? parcelas : 1, p_taxa_pct: pct, p_taxa_valor: fixo, p_recebido: situacao === 'recebido' })
       if (g.error) { setErr('Procedimento salvo, mas o lançamento no financeiro falhou: ' + g.error.message); return setBusy(false) }
     }
     if (aviso) window.alert(aviso)
@@ -241,7 +242,13 @@ function ProcForm({ patient, userId, procs, profs, initial, onClose, onSaved }) 
         </fieldset>
         <label>Valor cobrado (opcional)<input inputMode="decimal" placeholder="0,00" value={amount} onChange={e => setAmount(e.target.value)} /></label>
         {valorNum > 0 && <>
-          <FormaPagamento value={forma} onChange={setForma} obrigatorio id="forma-proc" />
+          <label>Situação do pagamento
+            <select value={situacao} onChange={e => setSituacao(e.target.value)}>
+              <option value="recebido">Pago agora (recebido)</option>
+              <option value="pendente">Ainda não pago (pendente)</option>
+            </select>
+          </label>
+          <FormaPagamento value={forma} onChange={setForma} obrigatorio={situacao === 'recebido'} id="forma-proc" />
           {forma === 'Crédito' && <>
             <div className="field-row">
               <label>Parcelas *<select value={parcelas} onChange={e => setParcelas(Number(e.target.value))}>
