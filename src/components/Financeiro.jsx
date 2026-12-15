@@ -5,6 +5,7 @@ import { EmptyState } from './ui.jsx'
 import { AreaChart, HBars } from './Charts.jsx'
 import PainelFinanceiro from './PainelFinanceiro.jsx'
 import FormaPagamento from './FormaPagamento.jsx'
+import { EditarCobranca, AnularCobranca } from './PagamentoAcoes.jsx'
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 const money = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -26,6 +27,7 @@ export default function Financeiro({ role }) {
   const [forma, setForma] = useState('Pix')
   const [parcelas, setParcelas] = useState(1)
   const [busy, setBusy] = useState(false)
+  const [acao, setAcao] = useState(null) // { tipo: 'editar'|'anular', charge }
 
   const podeAcessar = role === 'admin' || role === 'recepcionista'
 
@@ -159,7 +161,13 @@ export default function Financeiro({ role }) {
                   <div className="fin-valor"><b>{money(restante)}</b>{Number(r.amount_paid) > 0 && <small>já pago {money(r.amount_paid)}</small>}</div>
                 </div>
                 {!aberto ? (
-                  <button className="btn-ghost sm" onClick={() => { setPagando(r.id); setValor(String(restante).replace('.', ',')); setForma('Pix'); setParcelas(1) }}>Registrar recebimento</button>
+                  <div className="fin-acoes">
+                    <button className="btn-ghost sm" onClick={() => { setPagando(r.id); setValor(String(restante).replace('.', ',')); setForma('Pix'); setParcelas(1) }}>Registrar recebimento</button>
+                    {Number(r.amount_paid) === 0 && <>
+                      <button className="btn-ghost sm" onClick={() => setAcao({ tipo: 'editar', charge: r })}>Editar</button>
+                      <button className="btn-ghost sm danger-text" onClick={() => setAcao({ tipo: 'anular', charge: r })}>Anular</button>
+                    </>}
+                  </div>
                 ) : (
                   <div className="fin-form">
                     <label>Valor<input inputMode="decimal" value={valor} onChange={e => setValor(e.target.value)} /></label>
@@ -175,6 +183,8 @@ export default function Financeiro({ role }) {
           })}
         </section>
       </div>
+      {acao?.tipo === 'editar' && <EditarCobranca charge={acao.charge} onClose={() => setAcao(null)} onSaved={() => { setAcao(null); setMsg('Cobrança atualizada.'); setTimeout(() => setMsg(''), 3000); carregar() }} />}
+      {acao?.tipo === 'anular' && <AnularCobranca charge={acao.charge} onClose={() => setAcao(null)} onSaved={() => { setAcao(null); setMsg('Cobrança anulada.'); setTimeout(() => setMsg(''), 3000); carregar() }} />}
     </>
   )
 }

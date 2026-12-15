@@ -2,6 +2,7 @@ import { CATEGORIAS_PROCEDIMENTO, ordenar } from '../categorias.js'
 import { useCallback, useEffect, useState } from 'react'
 import FotoPaciente from './FotoPaciente.jsx'
 import FormaPagamento from './FormaPagamento.jsx'
+import { EditarCobranca, AnularCobranca, EstornarRecebimento } from './PagamentoAcoes.jsx'
 import { supabase } from '../supabase'
 import { Card, EmptyState, Modal } from './ui.jsx'
 import Odontograma from './Odontograma.jsx'
@@ -66,7 +67,7 @@ export default function Ficha({ patient, role, userId, onBack }) {
       {tab === 'nf' && role === 'admin' && <NotasFiscais patient={patient} userId={userId} />}
       {tab === 'odon' && canClinic && <Odontograma patient={patient} userId={userId} />}
       {tab === 'proc' && canClinic && <Procedimentos patient={patient} userId={userId} />}
-      {tab === 'pag' && canFinance && <Pagamentos patient={patient} />}
+      {tab === 'pag' && canFinance && <Pagamentos patient={patient} role={role} />}
     </div>
   )
 }
@@ -295,11 +296,13 @@ function AnularForm({ row, onClose, onDone }) {
 }
 
 // Frente da ficha: valores pagos e saldo. Cobranças e recebimentos ficam como registros.
-function Pagamentos({ patient }) {
+function Pagamentos({ patient, role }) {
   const [rows, setRows] = useState(null)
   const [err, setErr] = useState('')
   const [charge, setCharge] = useState(false)
   const [payingId, setPayingId] = useState(null)
+  const [acao, setAcao] = useState(null) // { tipo: 'editar'|'anular'|'estornar', charge }
+  const podeAjustar = role === 'admin' || role === 'recepcionista'
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('payments')
@@ -334,13 +337,22 @@ function Pagamentos({ patient }) {
                 </span>
                 {saldo > 0
                   ? <button className="btn sm" onClick={() => setPayingId(r)}>Receber</button>
-                  : <span className="pill pill-ok">pago</span>}
+                  : <span className="pill pill-ok">Recebido</span>}
+                {podeAjustar && (Number(r.amount_paid) > 0
+                  ? <button className="btn-ghost sm" onClick={() => setAcao({ tipo: 'estornar', charge: r })}>Estornar</button>
+                  : <>
+                      <button className="btn-ghost sm" onClick={() => setAcao({ tipo: 'editar', charge: r })}>Editar</button>
+                      <button className="btn-ghost sm danger-text" onClick={() => setAcao({ tipo: 'anular', charge: r })}>Anular</button>
+                    </>)}
               </div>
             )
           })}
       </Card>
       {charge && <ChargeForm patient={patient} onClose={() => setCharge(false)} onSaved={() => { setCharge(false); load() }} />}
       {payingId && <PayForm charge={payingId} onClose={() => setPayingId(null)} onSaved={() => { setPayingId(null); load() }} />}
+      {acao?.tipo === 'editar' && <EditarCobranca charge={acao.charge} onClose={() => setAcao(null)} onSaved={() => { setAcao(null); load() }} />}
+      {acao?.tipo === 'anular' && <AnularCobranca charge={acao.charge} onClose={() => setAcao(null)} onSaved={() => { setAcao(null); load() }} />}
+      {acao?.tipo === 'estornar' && <EstornarRecebimento charge={acao.charge} onClose={() => setAcao(null)} onSaved={() => { setAcao(null); load() }} />}
     </>
   )
 }

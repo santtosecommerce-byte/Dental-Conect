@@ -1164,3 +1164,6 @@ input:focus,textarea:focus,select:focus{scroll-margin-bottom:170px}
   .wp-datas { grid-template-columns: minmax(0, 1fr); }
   .wp-prazo { grid-template-columns: 1fr 80px auto; }
 }
+
+/* Ações de cobrança (anular / estornar) */
+.danger-text{color:#b3382c !important;border-color:color-mix(in srgb,#b3382c 45%,transparent) !important}
